@@ -1,5 +1,30 @@
 // Funciones compartidas de interfaz para EurekaBank Mashup
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-submit-on-change]').forEach(select => {
+        select.addEventListener('change', () => select.form.requestSubmit());
+    });
+
+    const carrusel = document.getElementById('carruselCuentas');
+    const controles = document.getElementById('controlesCuentas');
+    if (carrusel && controles) {
+        const [anterior, siguiente] = controles.querySelectorAll('button');
+        const actualizar = () => {
+            const limite = carrusel.scrollWidth - carrusel.clientWidth;
+            controles.hidden = limite <= 1;
+            anterior.disabled = carrusel.scrollLeft <= 1;
+            siguiente.disabled = carrusel.scrollLeft >= limite - 1;
+        };
+        const desplazar = direccion => {
+            const paso = carrusel.children[1].offsetLeft - carrusel.children[0].offsetLeft;
+            carrusel.scrollBy({ left: direccion * paso });
+        };
+        anterior.addEventListener('click', () => desplazar(-1));
+        siguiente.addEventListener('click', () => desplazar(1));
+        carrusel.addEventListener('scroll', actualizar);
+        new ResizeObserver(actualizar).observe(carrusel);
+        actualizar();
+    }
+
     const menu = document.querySelector('.menu-toggle');
     if (menu) {
         const navegacion = document.getElementById(menu.getAttribute('aria-controls'));

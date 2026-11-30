@@ -15,7 +15,7 @@ public class CuentaRepository extends BaseRepository {
 
     public List<Cuenta> listarPorCliente(Long idCliente) {
         return executeRead(em -> em.createQuery(
-            "SELECT c FROM Cuenta c WHERE c.cliente.idCliente = :id ORDER BY c.idCuenta ASC",
+            "SELECT c FROM Cuenta c WHERE c.cliente.idCliente = :id AND c.estado <> 'CERRADA' ORDER BY c.idCuenta ASC",
             Cuenta.class)
             .setParameter("id", idCliente)
             .getResultList());

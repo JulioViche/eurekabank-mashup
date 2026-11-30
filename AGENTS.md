@@ -7,7 +7,7 @@
 ## Configurar Payara con RDS
 
 1. En **AWS → RDS → Databases → tu instancia → Connectivity & security**, copia **Endpoint** y **Port**. Reemplaza el host y el puerto en `DB_URL` y conserva `/eurekabank_db` y los parámetros de TLS. Usa el nombre DNS que da AWS. [Cómo obtener los datos de conexión en RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ConnectToInstance.html).
-2. Obtén `DB_USER` y `DB_PASSWORD` de quien administre MySQL o del gestor de secretos donde se guardaron al crear la cuenta dedicada. Son credenciales de MySQL, distintas de las de AWS, de los usuarios de prueba de EurekaBank y del almacén PKCS12. Si se perdió la contraseña, pide al administrador que la rote. Si la cuenta aún no existe, puede crearla con `REQUIRE SSL` y conceder `SELECT` sobre las ocho tablas, `INSERT` sobre `movimientos`, `codigos_qr` y `pagos`, y `UPDATE` sobre `cuentas` y `pagos`.
+2. Obtén `DB_USER` y `DB_PASSWORD` de quien administre MySQL o del gestor de secretos donde se guardaron al crear la cuenta dedicada. Son credenciales de MySQL, distintas de las de AWS, de los usuarios de prueba de EurekaBank y del almacén PKCS12. Si se perdió la contraseña, pide al administrador que la rote. La cuenta dedicada requiere `REQUIRE SSL`, `SELECT` sobre las ocho tablas, `INSERT` sobre `cuentas`, `movimientos`, `codigos_qr` y `pagos`, y `UPDATE` sobre `cuentas` y `pagos`. Si ya existe, confirma que tenga `INSERT` sobre `cuentas` para permitir el registro desde la aplicación.
 3. Guarda el `.env` en `glassfish/domains/<dominio>/config/.env`. Si prefieres el `.env` del repositorio, establece `EUREKABANK_ENV_FILE` con su ruta absoluta en el entorno del proceso que inicia Payara. Por ejemplo, en PowerShell, desde la raíz del repositorio:
 
    ```powershell

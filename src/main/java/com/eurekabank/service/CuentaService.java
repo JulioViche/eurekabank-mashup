@@ -1,6 +1,7 @@
 package com.eurekabank.service;
 
 import com.eurekabank.config.JpaUtil;
+import com.eurekabank.model.Cliente;
 import com.eurekabank.model.Cuenta;
 import com.eurekabank.model.Movimiento;
 import com.eurekabank.repository.CuentaRepository;
@@ -8,12 +9,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 
 /**
  * Servicio con reglas de negocio y control transaccional pesimista para cuentas bancarias.
  */
 public class CuentaService {
 
+    public static final int MAX_CUENTAS = 6;
+    private static final Object REGISTRO_CUENTAS = new Object();
     private final CuentaRepository cuentaRepository;
 
     public CuentaService() {
@@ -30,6 +35,97 @@ public class CuentaService {
 
     public List<Cuenta> listarActivasPorCliente(Long idCliente) {
         return cuentaRepository.listarActivasPorCliente(idCliente);
+    }
+
+    public void registrar(Long idCliente, String tipo) {
+        if (idCliente == null) {
+            throw new SecurityException("Debes iniciar sesión para registrar una cuenta");
+        }
+        if (!"AHORROS".equals(tipo) && !"CORRIENTE".equals(tipo)) {
+            throw new IllegalArgumentException("Selecciona un tipo de cuenta válido");
+        }
+
+        synchronized (REGISTRO_CUENTAS) {
+            registrarCuenta(idCliente, tipo);
+        }
+    }
+
+    private void registrarCuenta(Long idCliente, String tipo) {
+        enTransaccion(em -> {
+            Cliente cliente = em.find(Cliente.class, idCliente);
+            if (cliente == null) {
+                throw new SecurityException("El titular de la sesión no existe");
+            }
+            long total = em.createQuery(
+                "SELECT COUNT(c) FROM Cuenta c WHERE c.cliente.idCliente = :id AND c.estado <> 'CERRADA'", Long.class)
+                .setParameter("id", idCliente)
+                .getSingleResult();
+            if (total >= MAX_CUENTAS) {
+                throw new IllegalArgumentException("Puedes tener hasta " + MAX_CUENTAS + " cuentas bancarias");
+            }
+            Cuenta cuenta = new Cuenta();
+            cuenta.setCliente(cliente);
+            cuenta.setNumeroCuenta("22" + ThreadLocalRandom.current().nextInt(100_000_000, 1_000_000_000));
+            cuenta.setTipo(tipo);
+            cuenta.setSaldo(BigDecimal.ZERO);
+            cuenta.setMoneda("USD");
+            cuenta.setEstado("INACTIVA");
+            em.persist(cuenta);
+        });
+    }
+
+    public void activar(Long idCliente, Long idCuenta) {
+        cambiarEstado(idCliente, idCuenta, false);
+    }
+
+    public void cerrar(Long idCliente, Long idCuenta) {
+        cambiarEstado(idCliente, idCuenta, true);
+    }
+
+    private void cambiarEstado(Long idCliente, Long idCuenta, boolean cerrar) {
+        if (idCuenta == null || idCuenta <= 0) {
+            throw new IllegalArgumentException("Identificador de cuenta inválido");
+        }
+
+        enTransaccion(em -> {
+            Cuenta cuenta = em.find(Cuenta.class, idCuenta, LockModeType.PESSIMISTIC_WRITE);
+            if (cuenta == null || !cuenta.getCliente().getIdCliente().equals(idCliente)) {
+                throw new SecurityException("La cuenta no está disponible para el titular de la sesión");
+            }
+            if (cerrar) {
+                if ("CERRADA".equals(cuenta.getEstado())) {
+                    return;
+                }
+                if (cuenta.getSaldo().signum() != 0 || !cuenta.getMovimientos().isEmpty()
+                        || "COMERCIAL".equals(cuenta.getTipo())) {
+                    throw new IllegalArgumentException("Solo puedes eliminar cuentas personales sin saldo ni movimientos");
+                }
+                cuenta.setEstado("CERRADA");
+                return;
+            }
+            switch (cuenta.getEstado()) {
+                case "INACTIVA" -> cuenta.setEstado("ACTIVA");
+                case "ACTIVA" -> { }
+                default -> throw new IllegalArgumentException("Esta cuenta no se puede activar");
+            }
+        });
+    }
+
+    private void enTransaccion(Consumer<EntityManager> operacion) {
+        EntityManager em = JpaUtil.getEntityManager();
+        var transaccion = em.getTransaction();
+        try {
+            transaccion.begin();
+            operacion.accept(em);
+            transaccion.commit();
+        } catch (RuntimeException e) {
+            if (transaccion.isActive()) {
+                transaccion.rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     public void depositar(Long idCuenta, BigDecimal valor) {

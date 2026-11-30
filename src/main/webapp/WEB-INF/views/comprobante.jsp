@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="eureka" tagdir="/WEB-INF/tags" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -30,7 +31,7 @@
                 <div><dt>Cliente</dt><dd><c:out value="${pago.cliente.nombreCompleto}" /></dd></div>
                 <div><dt>Cuenta de origen</dt><dd><c:out value="${pago.cuentaOrigen.numeroCuenta}" /></dd></div>
                 <div><dt>Establecimiento</dt><dd><c:out value="${pago.establecimiento.nombre}" /></dd></div>
-                <div><dt>Fecha</dt><dd><c:out value="${pago.fechaPago}" /></dd></div>
+                <div><dt>Fecha</dt><dd><eureka:fechaHora fecha="${pago.fechaPago}" /></dd></div>
             </dl>
 
             <div class="form-actions">

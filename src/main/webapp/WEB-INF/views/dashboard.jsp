@@ -36,7 +36,7 @@
                     </div>
                     <a class="text-link" href="${base}/cuentas">Ver todas <svg class="icon" aria-hidden="true"><use href="${icons}#flecha" /></svg></a>
                 </header>
-                <c:set var="accountPreview" value="${true}" />
+                <c:set var="accountCarousel" value="${true}" />
                 <%@ include file="/WEB-INF/views/fragments/account-cards.jspf" %>
             </section>
 

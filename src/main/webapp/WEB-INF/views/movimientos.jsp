@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="eureka" tagdir="/WEB-INF/tags" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -34,7 +35,7 @@
                     <form class="selector-form" method="GET" action="${base}/movimientos">
                         <div>
                             <label for="idCuentaSelector">Cuenta bancaria</label>
-                            <select id="idCuentaSelector" name="idCuenta">
+                            <select id="idCuentaSelector" name="idCuenta" data-submit-on-change>
                                 <c:forEach var="c" items="${cuentas}">
                                     <option value="${c.idCuenta}" ${cuentaActual != null && cuentaActual.idCuenta == c.idCuenta ? 'selected' : ''}>
                                         <c:out value="${c.numeroCuenta}" /> · <c:out value="${c.tipo}" /> · <c:out value="${c.moneda}" /> <c:out value="${c.saldo}" /> · <c:out value="${c.estado}" />
@@ -115,7 +116,7 @@
                     <tbody>
                     <c:forEach var="m" items="${movimientos}">
                         <tr>
-                            <td><c:out value="${m.fecha}" /></td>
+                            <td><eureka:fechaHora fecha="${m.fecha}" /></td>
                             <td><c:out value="${m.tipo}" /></td>
                             <td class="wrap-cell"><c:out value="${m.descripcion}" /></td>
                             <td><c:out value="${m.valor}" /></td>

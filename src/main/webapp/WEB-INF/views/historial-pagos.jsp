@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="eureka" tagdir="/WEB-INF/tags" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -58,7 +59,7 @@
                         <td><c:out value="${p.cuentaOrigen.numeroCuenta}" /></td>
                         <td><c:out value="${p.importe}" /></td>
                         <td><c:out value="${p.moneda}" /></td>
-                        <td><c:out value="${p.fechaPago}" /></td>
+                        <td><eureka:fechaHora fecha="${p.fechaPago}" /></td>
                         <td>
                             <span class="badge ${p.estado == 'CONFIRMADO' ? 'badge-ok' : 'badge-warn'}">
                                 <c:out value="${p.estado}" />

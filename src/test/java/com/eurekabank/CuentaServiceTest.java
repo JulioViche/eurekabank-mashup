@@ -34,6 +34,54 @@ class CuentaServiceTest {
     }
 
     @Test
+    void limitaASeisYPermiteRegistrarOtraTrasCerrarUnaCuentaVacia() {
+        for (int i = 0; i < 4; i++) {
+            cuentaService.registrar(seed.idCliente(), "AHORROS");
+        }
+        assertThrows(IllegalArgumentException.class, () -> cuentaService.registrar(seed.idCliente(), "CORRIENTE"));
+        assertThrows(IllegalArgumentException.class, () -> cuentaService.cerrar(seed.idCliente(), seed.idCuentaActiva()));
+        Long nueva = cuentaService.listarPorCliente(seed.idCliente()).getLast().getIdCuenta();
+        assertThrows(SecurityException.class, () -> cuentaService.cerrar(seed.idTitularComercio(), nueva));
+        cuentaService.cerrar(seed.idCliente(), nueva);
+        assertEquals("CERRADA", cuentaRepository.buscarPorId(nueva).orElseThrow().getEstado());
+        cuentaService.registrar(seed.idCliente(), "CORRIENTE");
+        assertEquals(6, cuentaService.listarPorCliente(seed.idCliente()).size());
+    }
+
+    @Test
+    void registraCuentaPersonalInactivaSinSaldoNiMovimientos() {
+        assertThrows(IllegalArgumentException.class,
+            () -> cuentaService.registrar(seed.idCliente(), "COMERCIAL"));
+        cuentaService.registrar(seed.idCliente(), "AHORROS");
+
+        List<Cuenta> cuentas = cuentaService.listarPorCliente(seed.idCliente());
+        assertEquals(3, cuentas.size());
+        Cuenta nueva = cuentas.getLast();
+        assertTrue(nueva.getNumeroCuenta().matches("22[0-9]{9}"));
+        assertEquals("AHORROS", nueva.getTipo());
+        assertEquals("USD", nueva.getMoneda());
+        assertEquals(new BigDecimal("0.00"), nueva.getSaldo());
+        assertEquals("INACTIVA", nueva.getEstado());
+        assertTrue(movimientoRepository.listarPorCuenta(nueva.getIdCuenta()).isEmpty());
+    }
+
+    @Test
+    void soloElTitularPuedeActivarYElSaldoSeConserva() {
+        Long idCuenta = seed.idCuentaInactiva();
+        assertThrows(SecurityException.class,
+            () -> cuentaService.activar(seed.idTitularComercio(), idCuenta));
+        assertEquals("INACTIVA", cuentaRepository.buscarPorId(idCuenta).orElseThrow().getEstado());
+
+        cuentaService.activar(seed.idCliente(), idCuenta);
+        cuentaService.activar(seed.idCliente(), idCuenta);
+
+        Cuenta cuenta = cuentaRepository.buscarPorId(idCuenta).orElseThrow();
+        assertEquals("ACTIVA", cuenta.getEstado());
+        assertEquals(new BigDecimal("400.00"), cuenta.getSaldo());
+        assertTrue(movimientoRepository.listarPorCuenta(idCuenta).isEmpty());
+    }
+
+    @Test
     void transferenciaActualizaAmbasCuentasYRechazaSaldoInsuficiente() {
         cuentaService.transferir(seed.idCuentaActiva(), seed.idCliente(), "99000012345", new BigDecimal("25.00"));
         assertEquals(new BigDecimal("2475.00"), cuentaRepository.buscarPorId(seed.idCuentaActiva()).orElseThrow().getSaldo());
