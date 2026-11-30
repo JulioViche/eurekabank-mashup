@@ -1,30 +1,8 @@
 .agencias-page {
-    --map-ink: #132e4e;
-    --map-accent: #155d9d;
-    --map-border: #dbe5ef;
-    --map-subtle: #eef5fb;
-    background: radial-gradient(ellipse at top right, #e1eff9, transparent 42rem), #f4f7fa;
-}
-
-.agencias-page .container {
-    max-width: 1320px;
-}
-
-.map-intro {
-    margin: 30px 0 24px;
-}
-
-.map-intro h2 {
-    margin: 0;
-    color: var(--map-ink);
-    font-size: clamp(1.85rem, 3.5vw, 2.8rem);
-    line-height: 1.1;
-    letter-spacing: -0.035em;
-}
-
-.map-intro p {
-    margin: 8px 0 0;
-    color: #485d73;
+    --map-ink: var(--ink);
+    --map-accent: var(--primary);
+    --map-border: var(--line);
+    --map-subtle: var(--soft);
 }
 
 .map-layout {
@@ -43,9 +21,9 @@
 .map-card {
     background: #fff;
     border: 1px solid var(--map-border);
-    border-radius: 16px;
+    border-radius: var(--radius);
     padding: 18px;
-    box-shadow: 0 8px 24px rgba(19, 46, 78, 0.06);
+    box-shadow: var(--shadow);
 }
 
 .map-card h3 {
@@ -66,13 +44,13 @@
     width: 100%;
     height: clamp(410px, 53vh, 600px);
     border-radius: 10px;
-    background: #e7eef4;
+    background: var(--canvas);
     isolation: isolate;
 }
 
 .map-status {
     margin: 10px 0;
-    color: #485d73;
+    color: var(--muted);
     font-size: 0.88rem;
     line-height: 1.45;
 }
@@ -94,18 +72,13 @@
 }
 
 .map-controls .map-secondary:hover {
-    background: #dfedf9;
+    background: #e8dcfc;
 }
 
 .map-destination {
     margin-top: 18px;
     padding-top: 18px;
     border-top: 1px solid var(--map-border);
-}
-
-.map-controls :is(input, select) {
-    border-color: var(--map-border);
-    color: var(--map-ink);
 }
 
 .agencias-page :is(button, input, select, summary):focus-visible {
@@ -147,6 +120,7 @@
     background: #fff;
     color: var(--map-ink);
     text-align: start;
+    justify-items: start;
 }
 
 .ruta:hover,
@@ -169,14 +143,14 @@
     flex: 0 0 100%;
     min-width: 0;
     padding: 12px;
-    border: 1px solid #dbe3ec;
+    border: 1px solid var(--map-border);
     border-radius: 8px;
-    background: #f9fbfd;
+    background: var(--canvas);
 }
 
 .instrucciones summary {
     cursor: pointer;
-    color: #123c69;
+    color: var(--map-accent);
     font-weight: 600;
 }
 
@@ -191,8 +165,8 @@
 
 .instrucciones li {
     padding: 8px 0 8px 4px;
-    border-bottom: 1px solid #e2e8f0;
-    color: #334155;
+    border-bottom: 1px solid var(--map-border);
+    color: var(--map-ink);
     font-size: 0.9rem;
     line-height: 1.5;
     overflow-wrap: anywhere;
@@ -203,7 +177,7 @@
 }
 
 .instrucciones li::marker {
-    color: #123c69;
+    color: var(--map-accent);
     font-weight: 700;
 }
 
@@ -212,8 +186,8 @@
     margin-inline-start: 0.5rem;
     padding-inline: 0.4rem;
     border-radius: 4px;
-    background: #e8f0f8;
-    color: #123c69;
+    background: var(--map-subtle);
+    color: var(--map-ink);
     font-size: 0.8rem;
     white-space: nowrap;
 }
@@ -238,25 +212,7 @@
     margin-top: 12px;
 }
 
-@media (max-width: 760px) {
-    .agencias-page {
-        padding: 12px;
-    }
-
-    .agencias-page .topbar,
-    .agencias-page .main-nav {
-        padding: 12px;
-    }
-
-    .agencias-page .main-nav {
-        gap: 4px;
-        font-size: 0.88rem;
-    }
-
-    .map-intro {
-        margin: 22px 0 16px;
-    }
-
+@media (max-width: 960px) {
     .map-layout {
         grid-template-columns: minmax(0, 1fr);
         gap: 14px;

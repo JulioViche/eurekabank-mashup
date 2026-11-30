@@ -9,59 +9,37 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
-<div class="container">
+<div class="app-shell">
     <%@ include file="/WEB-INF/views/fragments/nav.jspf" %>
 
-    <section class="card receipt-card">
-        <h2 style="text-align:center;">COMPROBANTE DE PAGO QR</h2>
-        <p style="text-align:center;">
-            <span class="badge ${pago.estado == 'CONFIRMADO' ? 'badge-ok' : 'badge-warn'}">
-                <c:out value="${pago.estado}" />
-            </span>
-        </p>
+    <main class="app-main" id="contenido" tabindex="-1">
 
-        <div class="receipt-amount">
-            <c:out value="${pago.moneda}" /> <c:out value="${pago.importe}" />
-        </div>
+        <section class="card receipt-card" aria-labelledby="tituloComprobante">
+            <header class="receipt-header">
+                <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="${icons}#historial" /></svg></span>
+                <h1 id="tituloComprobante">Comprobante de pago QR</h1>
+                <span class="badge ${pago.estado == 'CONFIRMADO' ? 'badge-ok' : 'badge-warn'}">
+                    <c:out value="${pago.estado}" />
+                </span>
+                <p class="receipt-amount"><c:out value="${pago.importe}" /> <c:out value="${pago.moneda}" /></p>
+            </header>
 
-        <table>
-            <tbody>
-            <tr>
-                <th>Institución</th>
-                <td>EurekaBank</td>
-            </tr>
-            <tr>
-                <th>Referencia</th>
-                <td><code><c:out value="${pago.referencia}" /></code></td>
-            </tr>
-            <tr>
-                <th>Cliente</th>
-                <td><c:out value="${pago.cliente.nombreCompleto}" /></td>
-            </tr>
-            <tr>
-                <th>Cuenta de origen</th>
-                <td><c:out value="${pago.cuentaOrigen.numeroCuenta}" /></td>
-            </tr>
-            <tr>
-                <th>Establecimiento</th>
-                <td><c:out value="${pago.establecimiento.nombre}" /></td>
-            </tr>
-            <tr>
-                <th>Tipo de operación</th>
-                <td>Pago QR</td>
-            </tr>
-            <tr>
-                <th>Fecha</th>
-                <td><c:out value="${pago.fechaPago}" /></td>
-            </tr>
-            </tbody>
-        </table>
+            <dl class="details-list">
+                <div><dt>Institución</dt><dd>EurekaBank</dd></div>
+                <div><dt>Referencia</dt><dd><code><c:out value="${pago.referencia}" /></code></dd></div>
+                <div><dt>Cliente</dt><dd><c:out value="${pago.cliente.nombreCompleto}" /></dd></div>
+                <div><dt>Cuenta de origen</dt><dd><c:out value="${pago.cuentaOrigen.numeroCuenta}" /></dd></div>
+                <div><dt>Establecimiento</dt><dd><c:out value="${pago.establecimiento.nombre}" /></dd></div>
+                <div><dt>Fecha</dt><dd><c:out value="${pago.fechaPago}" /></dd></div>
+            </dl>
 
-        <div style="margin-top:16px; display:flex; gap:10px; justify-content:center;">
-            <a class="btn" href="${pageContext.request.contextPath}/pagos/historial">Ir al historial</a>
-            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/pago-qr">Nuevo pago QR</a>
-        </div>
-    </section>
+            <div class="form-actions">
+                <button type="button" data-print hidden><svg class="icon" aria-hidden="true"><use href="${icons}#imprimir" /></svg> Imprimir</button>
+                <a class="btn btn-secondary" href="${base}/pagos/historial">Ir al historial</a>
+                <a class="btn btn-secondary" href="${base}/pago-qr">Nuevo pago QR</a>
+            </div>
+        </section>
+    </main>
 </div>
 </body>
 </html>

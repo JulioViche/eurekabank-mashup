@@ -9,17 +9,22 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
-<div class="container">
+<div class="app-shell">
     <%@ include file="/WEB-INF/views/fragments/nav.jspf" %>
 
-    <section class="card">
-        <h2>No se pudo completar el pago QR</h2>
-        <div class="alert alert-error" role="alert">
-            <c:out value="${mensajeError}" />
-        </div>
-        <a class="btn" href="${pageContext.request.contextPath}/pago-qr">Volver a Pagos QR</a>
-        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/dashboard">Ir al dashboard</a>
-    </section>
+    <main class="app-main" id="contenido" tabindex="-1">
+        <header class="page-heading"><h1>No se pudo completar el pago QR</h1></header>
+
+        <section class="card">
+            <div class="alert alert-error" role="alert">
+                <c:out value="${mensajeError}" />
+            </div>
+            <div class="form-actions">
+                <a class="btn" href="${base}/pago-qr">Volver a pagos QR</a>
+                <a class="btn btn-secondary" href="${base}/dashboard">Ir a inicio</a>
+            </div>
+        </section>
+    </main>
 </div>
 </body>
 </html>

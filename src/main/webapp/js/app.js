@@ -1,5 +1,64 @@
 // Funciones compartidas de interfaz para EurekaBank Mashup
 document.addEventListener('DOMContentLoaded', () => {
+    const menu = document.querySelector('.menu-toggle');
+    if (menu) {
+        const navegacion = document.getElementById(menu.getAttribute('aria-controls'));
+        const setMenu = abierto => {
+            menu.setAttribute('aria-expanded', String(abierto));
+            menu.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
+            navegacion.dataset.menuOpen = String(abierto);
+        };
+        setMenu(false);
+        menu.hidden = false;
+        menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') === 'false'));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && menu.offsetWidth && menu.getAttribute('aria-expanded') === 'true') {
+                setMenu(false);
+                menu.focus();
+            }
+        });
+    }
+
+    const balanceToggle = document.querySelector('[data-balance-toggle]');
+    if (balanceToggle) {
+        const saldos = document.querySelectorAll('[data-balance]');
+        const saldosOcultos = document.querySelectorAll('[data-masked]');
+        const estado = document.querySelector('[data-balance-status]');
+        const etiqueta = balanceToggle.querySelector('span');
+        const icono = balanceToggle.querySelector('use');
+        const rutaIconos = icono.getAttribute('href').split('#')[0];
+        let ocultos = false;
+        balanceToggle.hidden = false;
+        balanceToggle.addEventListener('click', () => {
+            ocultos = !ocultos;
+            saldos.forEach(saldo => { saldo.hidden = ocultos; });
+            saldosOcultos.forEach(saldo => { saldo.hidden = !ocultos; });
+            etiqueta.textContent = ocultos ? 'Mostrar saldos' : 'Ocultar saldos';
+            icono.setAttribute('href', rutaIconos + (ocultos ? '#ojo-cerrado' : '#ojo'));
+            estado.textContent = ocultos ? 'Saldos ocultos.' : 'Saldos visibles.';
+        });
+    }
+
+    const passwordToggle = document.querySelector('[data-password-toggle]');
+    if (passwordToggle) {
+        const password = document.getElementById(passwordToggle.getAttribute('aria-controls'));
+        const icono = passwordToggle.querySelector('use');
+        const rutaIconos = icono.getAttribute('href').split('#')[0];
+        passwordToggle.hidden = false;
+        passwordToggle.addEventListener('click', () => {
+            const mostrar = password.type === 'password';
+            password.type = mostrar ? 'text' : 'password';
+            passwordToggle.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            icono.setAttribute('href', rutaIconos + (mostrar ? '#ojo-cerrado' : '#ojo'));
+        });
+    }
+
+    const printButton = document.querySelector('[data-print]');
+    if (printButton) {
+        printButton.hidden = false;
+        printButton.addEventListener('click', () => window.print());
+    }
+
     const cuentaSelect = document.getElementById('cuentaOrigenRapida');
     const importeInput = document.getElementById('importe');
     const origenSelect = document.getElementById('origen');

@@ -5,81 +5,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - EurekaBank</title>
+    <title>Inicio · EurekaBank</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
-<div class="container">
+<div class="app-shell">
     <%@ include file="/WEB-INF/views/fragments/nav.jspf" %>
 
-    <section class="card">
-        <h2>Bienvenido, <c:out value="${cliente.nombreCompleto}" /></h2>
-        <p class="muted">Seleccione un servicio bancario o Mashup integrado.</p>
+    <main class="app-main" id="contenido" tabindex="-1">
+        <header class="page-heading">
+            <h1>Hola, <c:out value="${cliente.nombre}" /></h1>
+            <p>Consulta tus saldos y accede a tus operaciones.</p>
+        </header>
 
-        <c:if test="${not empty cuentas}">
-            <h3>Resumen de cuentas</h3>
-            <table>
-                <thead>
-                <tr>
-                    <th>Número de cuenta</th>
-                    <th>Tipo</th>
-                    <th>Saldo</th>
-                    <th>Moneda</th>
-                    <th>Estado</th>
-                </tr>
-                </thead>
-                <tbody>
-                <c:forEach var="cuenta" items="${cuentas}">
-                    <tr>
-                        <td><c:out value="${cuenta.numeroCuenta}" /></td>
-                        <td><c:out value="${cuenta.tipo}" /></td>
-                        <td><c:out value="${cuenta.saldo}" /></td>
-                        <td><c:out value="${cuenta.moneda}" /></td>
-                        <td>
-                            <span class="badge ${cuenta.estado == 'ACTIVA' ? 'badge-ok' : 'badge-warn'}">
-                                <c:out value="${cuenta.estado}" />
-                            </span>
-                        </td>
-                    </tr>
-                </c:forEach>
-                </tbody>
-            </table>
-        </c:if>
-    </section>
+        <section class="dashboard-hero" aria-labelledby="tituloQr">
+            <div class="hero-copy">
+                <span class="icon-tile hero-icon" aria-hidden="true"><svg class="icon"><use href="${icons}#qr" /></svg></span>
+                <h2 id="tituloQr">Paga con QR</h2>
+                <p>Escanea el código del comercio o ingrésalo manualmente.</p>
+                <a class="btn hero-button" href="${base}/pago-qr">Iniciar pago QR <svg class="icon" aria-hidden="true"><use href="${icons}#flecha" /></svg></a>
+            </div>
+        </section>
 
-    <section class="card">
-        <h3>Servicios disponibles</h3>
-        <div class="dashboard-grid">
-            <a class="service-tile" href="${pageContext.request.contextPath}/cuentas">
-                <h3>Mis cuentas</h3>
-                <p>Consultar saldos y estado de sus cuentas bancarias.</p>
-            </a>
-            <a class="service-tile" href="${pageContext.request.contextPath}/movimientos">
-                <h3>Movimientos</h3>
-                <p>Registrar depósitos, retiros y revisar historial.</p>
-            </a>
-            <a class="service-tile" href="${pageContext.request.contextPath}/pago-qr">
-                <h3>Pagos QR</h3>
-                <p>Escanear o ingresar códigos QR de establecimientos afiliados.</p>
-            </a>
-            <a class="service-tile" href="${pageContext.request.contextPath}/pagos/historial">
-                <h3>Historial de pagos</h3>
-                <p>Consultar comprobantes electrónicos y anulaciones.</p>
-            </a>
-            <a class="service-tile" href="${pageContext.request.contextPath}/conversion">
-                <h3>Conversión monetaria</h3>
-                <p>Consultar tasas externas con Frankfurter API.</p>
-            </a>
-            <a class="service-tile" href="${pageContext.request.contextPath}/agencias">
-                <h3>Localizador de agencias</h3>
-                <p>Ubicar agencias en el mapa y calcular la mejor ruta.</p>
-            </a>
-            <a class="service-tile" href="${pageContext.request.contextPath}/perfil">
-                <h3>Mi perfil</h3>
-                <p>Consultar datos personales del titular.</p>
-            </a>
+        <div class="dashboard-layout">
+            <section aria-labelledby="tituloCuentas">
+                <header class="section-heading">
+                    <div class="section-heading-title">
+                        <h2 id="tituloCuentas">Mis cuentas</h2>
+                        <%@ include file="/WEB-INF/views/fragments/balance-toggle.jspf" %>
+                    </div>
+                    <a class="text-link" href="${base}/cuentas">Ver todas <svg class="icon" aria-hidden="true"><use href="${icons}#flecha" /></svg></a>
+                </header>
+                <c:set var="accountPreview" value="${true}" />
+                <%@ include file="/WEB-INF/views/fragments/account-cards.jspf" %>
+            </section>
+
+            <section aria-labelledby="tituloAccesos">
+                <header class="section-heading"><h2 id="tituloAccesos">Accesos rápidos</h2></header>
+                <div class="quick-links">
+                    <a href="${base}/movimientos">
+                        <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="${icons}#movimientos" /></svg></span>
+                        <span><strong>Movimientos</strong><small>Deposita, retira o transfiere</small></span>
+                        <svg class="icon quick-arrow" aria-hidden="true"><use href="${icons}#diagonal" /></svg>
+                    </a>
+                    <a href="${base}/conversion">
+                        <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="${icons}#conversion" /></svg></span>
+                        <span><strong>Convertir moneda</strong><small>Consulta el tipo de cambio</small></span>
+                        <svg class="icon quick-arrow" aria-hidden="true"><use href="${icons}#diagonal" /></svg>
+                    </a>
+                    <a href="${base}/pagos/historial">
+                        <span class="icon-tile" aria-hidden="true"><svg class="icon"><use href="${icons}#historial" /></svg></span>
+                        <span><strong>Historial de pagos</strong><small>Revisa tus comprobantes QR</small></span>
+                        <svg class="icon quick-arrow" aria-hidden="true"><use href="${icons}#diagonal" /></svg>
+                    </a>
+                </div>
+            </section>
         </div>
-    </section>
+    </main>
 </div>
 </body>
 </html>

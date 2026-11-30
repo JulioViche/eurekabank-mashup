@@ -11,12 +11,12 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/mapa.css">
 </head>
 <body class="agencias-page">
-<div class="container">
+<div class="app-shell">
     <%@ include file="/WEB-INF/views/fragments/nav.jspf" %>
 
-    <main>
-        <header class="map-intro">
-            <h2>Agencias y rutas</h2>
+    <main class="app-main" id="contenido" tabindex="-1">
+        <header class="page-heading">
+            <h1>Agencias y rutas</h1>
             <p>Encuentra una agencia de EurekaBank y planifica cómo llegar.</p>
         </header>
 

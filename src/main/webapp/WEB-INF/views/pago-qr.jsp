@@ -10,71 +10,85 @@
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body>
-<div class="container">
+<div class="app-shell">
     <%@ include file="/WEB-INF/views/fragments/nav.jspf" %>
 
-    <section class="card">
-        <h2>Escanear código QR</h2>
-        <p class="muted">Coloque el código QR del establecimiento frente a la cámara de su dispositivo o ingrese el token manualmente.</p>
+    <main class="app-main" id="contenido" tabindex="-1">
+        <header class="page-heading">
+            <h1>Pagos QR</h1>
+            <p>Busca el establecimiento, revisa los datos y confirma el pago.</p>
+        </header>
 
-        <div id="reader" style="max-width:400px;"></div>
-        <p id="mensaje" class="alert alert-info" role="status" style="display:none;"></p>
-
-        <hr>
-        <h3>Introducir código manualmente</h3>
-        <form id="formManual">
-            <label for="tokenManual">Token del establecimiento (UUID o cadena EUREKABANK|PAY|...):</label>
-            <input type="text" id="tokenManual" placeholder="Ej. a3f15d8e-9a21-4e72-8d51-3c7f6b2a91d0" required>
-            <button type="submit">Buscar establecimiento</button>
-        </form>
-    </section>
-
-    <c:if test="${sessionScope.rol == 'ADMIN' && not empty establecimientos}">
+        <div class="content-grid">
         <section class="card">
-            <h3>Emitir código QR</h3>
-            <form method="post" action="${pageContext.request.contextPath}/pago-qr">
-                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
-                <label for="idEstablecimiento">Establecimiento</label>
-                <select name="idEstablecimiento" id="idEstablecimiento" required>
-                    <c:forEach var="comercio" items="${establecimientos}">
-                        <option value="${comercio.idEstablecimiento}"><c:out value="${comercio.nombre}" /></option>
-                    </c:forEach>
-                </select>
-                <button type="submit">Emitir código</button>
+            <span class="icon-tile qr-method-icon" aria-hidden="true"><svg class="icon"><use href="${icons}#qr" /></svg></span>
+            <h2>Escanear código QR</h2>
+            <p class="muted">Usa la cámara o selecciona una imagen del código QR.</p>
+            <div id="reader" class="qr-reader"></div>
+            <p id="mensajeEscaner" class="muted" role="status"></p>
+        </section>
+        <section class="card">
+            <span class="icon-tile qr-method-icon" aria-hidden="true"><svg class="icon"><use href="${icons}#historial" /></svg></span>
+            <h2>Ingresar código</h2>
+            <p class="muted" id="ayudaToken">Puedes pegar un UUID o un código que empiece por EUREKABANK|PAY|.</p>
+            <form id="formManual">
+                <label for="tokenManual">Código del establecimiento</label>
+                <input type="text" id="tokenManual" aria-describedby="ayudaToken" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                <button type="submit">Buscar establecimiento</button>
             </form>
         </section>
-    </c:if>
+        </div>
+        <p id="mensaje" class="alert alert-error" role="alert" hidden></p>
 
-    <c:if test="${sessionScope.rol == 'ADMIN' && not empty qrsActivos}">
-        <section class="card">
-            <h3>Códigos QR activos (Vista Administrador)</h3>
-            <table>
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Establecimiento</th>
-                    <th>Token</th>
-                    <th>Imagen PNG</th>
-                </tr>
-                </thead>
-                <tbody>
-                <c:forEach var="qr" items="${qrsActivos}">
+        <c:if test="${sessionScope.rol == 'ADMIN' && not empty establecimientos}">
+            <section class="card">
+                <h2>Emitir código QR</h2>
+                <form class="stack-form" method="post" action="${base}/pago-qr">
+                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                    <label for="idEstablecimiento">Establecimiento</label>
+                    <select name="idEstablecimiento" id="idEstablecimiento" required>
+                        <c:forEach var="comercio" items="${establecimientos}">
+                            <option value="${comercio.idEstablecimiento}"><c:out value="${comercio.nombre}" /></option>
+                        </c:forEach>
+                    </select>
+                    <button type="submit">Emitir código</button>
+                </form>
+            </section>
+        </c:if>
+
+        <c:if test="${sessionScope.rol == 'ADMIN' && not empty qrsActivos}">
+            <section class="card">
+                <h2 id="tituloCodigos">Códigos QR activos</h2>
+                <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tituloCodigos">
+                <table>
+                    <thead>
                     <tr>
-                        <td><c:out value="${qr.idQR}" /></td>
-                        <td><c:out value="${qr.establecimiento.nombre}" /></td>
-                        <td><code><c:out value="${qr.token}" /></code></td>
-                        <td>
-                            <a class="btn" target="_blank"
-                               href="${pageContext.request.contextPath}/qr/imagen?id=${qr.idQR}">
-                                Ver QR
-                            </a>
-                        </td>
+                        <th>ID</th>
+                        <th>Establecimiento</th>
+                        <th>Token</th>
+                        <th>Imagen PNG</th>
                     </tr>
-                </c:forEach>
-                </tbody>
-            </table>
-        </section>
-    </c:if>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="qr" items="${qrsActivos}">
+                        <tr>
+                            <td><c:out value="${qr.idQR}" /></td>
+                            <td><c:out value="${qr.establecimiento.nombre}" /></td>
+                            <td><code><c:out value="${qr.token}" /></code></td>
+                            <td>
+                                <a class="btn btn-secondary" target="_blank" rel="noopener"
+                                   href="${pageContext.request.contextPath}/qr/imagen?id=${qr.idQR}">
+                                    Ver QR
+                                </a>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+                </div>
+            </section>
+        </c:if>
+    </main>
 </div>
 
 <script>
@@ -83,14 +97,13 @@ const baseUrl = "${pageContext.request.contextPath}";
 function mostrarErrorQR(texto) {
     const msg = document.getElementById("mensaje");
     msg.textContent = texto;
-    msg.className = "alert alert-error";
-    msg.style.display = "block";
+    msg.hidden = false;
 }
 
 function procesarQR(contenido) {
     const limpio = (contenido || "").trim();
     const partes = limpio.split("|");
-    if (partes.length !== 3 || partes[0] !== "EUREKABANK" || partes[1] !== "PAY") {
+    if (partes.length !== 3 || partes[0] !== "EUREKABANK" || partes[1] !== "PAY" || !partes[2].trim()) {
         mostrarErrorQR("Código QR no válido para EurekaBank.");
         return;
     }
@@ -101,15 +114,19 @@ function procesarQR(contenido) {
 if (typeof Html5QrcodeScanner !== "undefined") {
     const scanner = new Html5QrcodeScanner("reader", {
         fps: 10,
-        qrbox: { width: 250, height: 250 }
+        qrbox: (width, height) => {
+            const side = Math.floor(Math.min(width, height, 334) * 0.75);
+            return { width: side, height: side };
+        }
     });
     scanner.render(
         (decodedText) => {
-            scanner.clear().catch(() => {});
             procesarQR(decodedText);
         },
         () => {}
     );
+} else {
+    document.getElementById("mensajeEscaner").textContent = "No se pudo cargar el lector. Ingresa el código para continuar.";
 }
 
 document.getElementById("formManual").addEventListener("submit", function (e) {
