@@ -6,7 +6,7 @@ Aplicación web empresarial en **Java 21 + Jakarta EE 10 + Hibernate ORM / JPA +
 2. **Módulo de Pagos mediante Códigos QR (`RF11–RF21`)**: generación de códigos QR con **ZXing**, escaneo desde navegador con **html5-qrcode**, transacciones ACID con bloqueo pesimista e idempotencia, comprobantes electrónicos, historial y anulación controlada.
 3. **Mashup Localizador de Agencias y Rutas**: consulta de agencias activas desde MySQL mediante SOAP (`/soap/eurekabank`), mapa interactivo con **Leaflet + OpenStreetMap**, ubicación del cliente con **Geolocation API** (y respaldo manual) y cálculo de rutas alternativas con **OSRM**.
 
-Para la entrega, Payara se conecta a Amazon RDS for MySQL. Sigue la sección 4 para configurar esa conexión. Docker es opcional y sirve para desarrollo local.
+Para la entrega, Payara se conecta a Amazon RDS for MySQL con el único `.env` de la raíz. Docker es opcional y sirve para desarrollo local.
 
 ---
 
@@ -37,20 +37,14 @@ Los scripts compartidos de esquema y datos semilla se encuentran en `database/in
 - [02_seed.sql](database/init/02_seed.sql)
 - [03_cuentas_prueba.sql](database/init/03_cuentas_prueba.sql)
 
-Copia `docker/.env.example` a `docker/.env` (ignorado por Git) y ajusta estos valores:
-
-| Variable | Uso |
-| :--- | :--- |
-| `MYSQL_DATABASE` | Nombre de la base de datos creada en el contenedor (`eurekabank_db`). |
-| `MYSQL_USER` / `MYSQL_PASSWORD` | Usuario aplicativo usado por la app (`eureka_app` / `eureka_dev_pass`). |
-| `MYSQL_ROOT_PASSWORD` | Solo para el contenedor (`root_dev_pass`). |
-
-Docker Compose lee `docker/.env`. Para configurar Payara con MySQL local, indica ese archivo mediante `EUREKABANK_ENV_FILE` o copia los valores `MYSQL_*` al `.env` del dominio. Una `DB_URL` explícita tiene prioridad sobre la URL derivada.
+Docker y Payara ya tienen los mismos valores para MySQL local: base `eurekabank_db`, usuario `eureka_app` y contraseña de desarrollo `eureka_dev_pass`. Para usar esta base desde Payara, deja vacío el `.env` de la raíz. Si ya tienes configurado RDS en ese archivo, conserva sus datos al cambiar temporalmente de conexión.
 
 ### Levantar MySQL (Windows + WSL)
 ```powershell
-wsl docker compose --env-file docker/.env -f docker/docker-compose.yml up -d
+wsl docker compose --env-file /dev/null -f docker/docker-compose.yml up -d
 ```
+
+Si necesitas personalizar la base local, usa `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` y, si quieres cambiar la contraseña de root, `MYSQL_ROOT_PASSWORD` en el mismo `.env`. Sustituye `--env-file /dev/null` por `--env-file .env` al ejecutar el comando con esa configuración local.
 
 Docker ejecuta los scripts de `database/init/` solamente al inicializar un volumen nuevo; un volumen existente conserva sus datos y no vuelve a ejecutar los scripts.
 
@@ -84,7 +78,7 @@ node --test src/test/js/mapa.test.js
 ## 3. Despliegue en Payara Server
 
 1. Registrar Payara Server en Apache NetBeans o usar `asadmin`.
-2. Crear un archivo `.env` en `glassfish/domains/<dominio>/config/.env` dentro de la instalación de Payara, con las variables `DB_URL`, `DB_USER` y `DB_PASSWORD`. La aplicación lo lee automáticamente al inicializar JPA; no se empaqueta dentro del WAR.
+2. Para usar RDS, guarda la configuración en el `.env` de la raíz e indica su ruta a Payara tal como se muestra en la sección 4.
 3. Desplegar `target/EurekaBankMashup.war` y acceder a:
    `http://localhost:8080/EurekaBankMashup/` (o al context root que muestre NetBeans, p. ej. `http://localhost:8080/eurekabank-mashup/`). Verificar con `asadmin get applications.application.EurekaBankMashup.context-root`.
 
@@ -97,5 +91,4 @@ La operación `iniciarSesion` devuelve un token CSRF y establece una cookie de s
 
 1. Crear la instancia MySQL en **Amazon RDS** (`eurekabank-mysql`) y habilitar acceso en el puerto `3306` en el Security Group únicamente desde las IPs autorizadas.
 2. Ejecutar [01_schema.sql](database/init/01_schema.sql), [02_seed.sql](database/init/02_seed.sql) y [03_cuentas_prueba.sql](database/init/03_cuentas_prueba.sql) en una base de prueba RDS, usando una cuenta autorizada. El script `02_seed.sql` no está preparado para ejecutarse repetidamente; `03_cuentas_prueba.sql` agrega las cuentas faltantes sin modificar saldos existentes. Crear un usuario aplicativo con permisos limitados sobre `eurekabank_db`.
-3. Copiar [.env.example](.env.example) y seguir la [guía de RDS y Payara](AGENTS.md#configurar-payara-con-rds) para obtener las credenciales, configurar TLS y verificar el inicio de sesión.
-   También puedes omitir `DB_URL` y usar `RDS_ENDPOINT`, `DB_NAME` y `DB_PORT`. En ese caso, completa las tres variables `DB_TRUSTSTORE_*` para el almacén dedicado que requiere la URL generada.
+3. Seguir la [guía de RDS y Payara](AGENTS.md#configurar-payara-con-rds) para completar el `.env` de la raíz, configurar TLS y verificar el inicio de sesión.

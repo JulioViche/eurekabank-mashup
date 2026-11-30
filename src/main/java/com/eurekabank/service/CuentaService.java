@@ -96,9 +96,8 @@ public class CuentaService {
                 if ("CERRADA".equals(cuenta.getEstado())) {
                     return;
                 }
-                if (cuenta.getSaldo().signum() != 0 || !cuenta.getMovimientos().isEmpty()
-                        || "COMERCIAL".equals(cuenta.getTipo())) {
-                    throw new IllegalArgumentException("Solo puedes eliminar cuentas personales sin saldo ni movimientos");
+                if (cuenta.getSaldo().signum() != 0 || "COMERCIAL".equals(cuenta.getTipo())) {
+                    throw new IllegalArgumentException("Transfiere o retira el saldo antes de eliminar la cuenta");
                 }
                 cuenta.setEstado("CERRADA");
                 return;

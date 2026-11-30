@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * Administra una unica instancia de EntityManagerFactory para toda la aplicacion.
- * Un unico .env define la conexion: MYSQL_* selecciona Docker local y RDS_ENDPOINT/DB_URL selecciona AWS.
+ * La conexión usa los valores locales por defecto o la configuración externa.
  */
 public final class JpaUtil {
 
@@ -60,6 +60,9 @@ public final class JpaUtil {
         putIfPresent(props, valores, "hibernate.connection.trustCertificateKeyStoreUrl", "DB_TRUSTSTORE_URL");
         putIfPresent(props, valores, "hibernate.connection.trustCertificateKeyStoreType", "DB_TRUSTSTORE_TYPE");
         putIfPresent(props, valores, "hibernate.connection.trustCertificateKeyStorePassword", "DB_TRUSTSTORE_PASSWORD");
+        if (props.containsKey("hibernate.connection.trustCertificateKeyStoreUrl")) {
+            props.putIfAbsent("hibernate.connection.trustCertificateKeyStoreType", "PKCS12");
+        }
         putIfPresent(props, valores, "hibernate.dialect", "HIBERNATE_DIALECT");
         putIfPresent(props, valores, "hibernate.hbm2ddl.auto", "HIBERNATE_HBM2DDL_AUTO");
         putIfPresent(props, valores, "hibernate.show_sql", "HIBERNATE_SHOW_SQL");

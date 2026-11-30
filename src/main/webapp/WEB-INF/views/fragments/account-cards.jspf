@@ -36,8 +36,16 @@
                                 Activar cuenta<span class="sr-only"> <c:out value="${cuenta.numeroCuenta}" /></span>
                             </button>
                             </c:if>
-                            <c:if test="${cuenta.saldo eq 0 and cuenta.tipo ne 'COMERCIAL'}">
-                                <button type="submit" name="accion" value="cerrar" class="btn-danger">Eliminar cuenta<span class="sr-only"> <c:out value="${cuenta.numeroCuenta}" /></span></button>
+                            <c:if test="${cuenta.tipo ne 'COMERCIAL' and cuenta.estado ne 'CERRADA'}">
+                                <c:choose>
+                                    <c:when test="${cuenta.saldo eq 0}">
+                                        <button type="submit" name="accion" value="cerrar" class="btn-danger">Eliminar cuenta<span class="sr-only"> <c:out value="${cuenta.numeroCuenta}" /></span></button>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <button type="button" class="btn-danger" disabled aria-describedby="requisitoCerrar${cuenta.idCuenta}">Eliminar cuenta<span class="sr-only"> <c:out value="${cuenta.numeroCuenta}" /></span></button>
+                                        <small class="muted account-close-hint" id="requisitoCerrar${cuenta.idCuenta}">Transfiere o retira el saldo para poder eliminarla.</small>
+                                    </c:otherwise>
+                                </c:choose>
                             </c:if>
                         </form>
                     </c:if>

@@ -116,11 +116,11 @@ public class JpaUtilEnvTest {
     }
 
     @Test
-    public void configuraTrustStoreDesdeEnv(@TempDir Path dir) throws Exception {
+    public void configuraTrustStorePkcs12PorDefectoDesdeEnv(@TempDir Path dir) throws Exception {
         Path env = dir.resolve(".env");
         Files.writeString(env, "DB_URL=jdbc:mysql://rds/eurekabank_db?sslMode=VERIFY_IDENTITY&fallbackToSystemKeyStore=false\n"
             + "DB_USER=app\nDB_PASSWORD=secreto\nDB_TRUSTSTORE_URL=file:///C:/ruta%20con%20espacios/rds.p12\n"
-            + "DB_TRUSTSTORE_TYPE=PKCS12\nDB_TRUSTSTORE_PASSWORD=changeit\n");
+            + "DB_TRUSTSTORE_PASSWORD=changeit\n");
         String oldFile = System.getProperty("eurekabank.env.file");
         String oldTrustStore = System.getProperty("javax.net.ssl.trustStore");
         String oldType = System.getProperty("javax.net.ssl.trustStoreType");
