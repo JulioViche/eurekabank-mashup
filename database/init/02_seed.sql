@@ -5,6 +5,8 @@
 --   Admin:   admin  / Admin123!
 -- ============================================================================
 
+SET NAMES utf8mb4;
+
 USE eurekabank_db;
 
 -- 1. Clientes (Personal, Titular Comercial y Administrador)

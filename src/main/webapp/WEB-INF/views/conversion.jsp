@@ -18,7 +18,7 @@
         <p id="monedasAviso" class="muted" role="status"></p>
 
         <c:if test="${not empty error}">
-            <div class="alert alert-error"><c:out value="${error}" /></div>
+            <div class="alert alert-error" role="alert"><c:out value="${error}" /></div>
         </c:if>
 
         <c:if test="${not empty cuentas}">

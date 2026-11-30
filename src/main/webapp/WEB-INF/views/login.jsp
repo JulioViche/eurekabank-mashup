@@ -14,19 +14,21 @@
     <p class="muted">Acceso seguro al Mashup Web Bancario</p>
 
     <c:if test="${not empty error}">
-        <div class="alert alert-error"><c:out value="${error}" /></div>
+        <div class="alert alert-error" role="alert"><c:out value="${error}" /></div>
     </c:if>
     <c:if test="${param.logout == '1'}">
-        <div class="alert alert-info">Sesión cerrada correctamente.</div>
+        <div class="alert alert-info" role="status">Sesión cerrada correctamente.</div>
     </c:if>
 
     <form method="POST" action="${pageContext.request.contextPath}/login">
-        <label for="username">Usuario:</label>
-        <input type="text" id="username" name="username" required autocomplete="username">
-
-        <label for="password">Contraseña:</label>
-        <input type="password" id="password" name="password" required autocomplete="current-password">
-
+        <div class="field">
+            <label for="username">Usuario:</label>
+            <input type="text" id="username" name="username" required autocomplete="username">
+        </div>
+        <div class="field">
+            <label for="password">Contraseña:</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password">
+        </div>
         <button type="submit">Iniciar sesión</button>
     </form>
 </div>

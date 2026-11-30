@@ -16,10 +16,10 @@
         <h2>Mis cuentas bancarias</h2>
 
         <c:if test="${param.resultado == 'exito'}">
-            <div class="alert alert-success">Operación ejecutada correctamente.</div>
+            <div class="alert alert-success" role="status">Operación ejecutada correctamente.</div>
         </c:if>
         <c:if test="${param.resultado == 'error'}">
-            <div class="alert alert-error">No se pudo completar la operación solicitada.</div>
+            <div class="alert alert-error" role="alert">No se pudo completar la operación solicitada.</div>
         </c:if>
 
         <table>

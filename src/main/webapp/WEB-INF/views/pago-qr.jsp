@@ -18,7 +18,7 @@
         <p class="muted">Coloque el código QR del establecimiento frente a la cámara de su dispositivo o ingrese el token manualmente.</p>
 
         <div id="reader" style="max-width:400px;"></div>
-        <p id="mensaje" class="alert alert-info" style="display:none;"></p>
+        <p id="mensaje" class="alert alert-info" role="status" style="display:none;"></p>
 
         <hr>
         <h3>Introducir código manualmente</h3>

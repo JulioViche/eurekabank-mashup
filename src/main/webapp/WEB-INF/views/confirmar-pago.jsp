@@ -22,7 +22,7 @@
         <h2>Datos de la operación</h2>
         <c:choose>
             <c:when test="${empty cuentas}">
-                <div class="alert alert-error">No dispone de cuentas activas para realizar el pago.</div>
+                <div class="alert alert-error" role="alert">No dispone de cuentas activas para realizar el pago.</div>
             </c:when>
             <c:otherwise>
                 <form method="POST" action="${pageContext.request.contextPath}/pago/confirmar">

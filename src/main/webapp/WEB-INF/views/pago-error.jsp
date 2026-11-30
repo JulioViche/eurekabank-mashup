@@ -14,7 +14,7 @@
 
     <section class="card">
         <h2>No se pudo completar el pago QR</h2>
-        <div class="alert alert-error">
+        <div class="alert alert-error" role="alert">
             <c:out value="${mensajeError}" />
         </div>
         <a class="btn" href="${pageContext.request.contextPath}/pago-qr">Volver a Pagos QR</a>

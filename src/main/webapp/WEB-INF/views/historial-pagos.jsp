@@ -16,10 +16,10 @@
         <h2>Historial de pagos QR</h2>
 
         <c:if test="${param.anulacion == 'exito'}">
-            <div class="alert alert-success">Pago anulado y saldo revertido correctamente.</div>
+            <div class="alert alert-success" role="status">Pago anulado y saldo revertido correctamente.</div>
         </c:if>
         <c:if test="${param.anulacion == 'error'}">
-            <div class="alert alert-error"><c:out value="${param.mensaje}" /></div>
+            <div class="alert alert-error" role="alert"><c:out value="${param.mensaje}" /></div>
         </c:if>
 
         <table>

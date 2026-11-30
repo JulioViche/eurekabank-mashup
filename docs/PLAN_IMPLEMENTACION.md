@@ -201,7 +201,7 @@ Al implementar los fragmentos del taller se aplicarán las siguientes correccion
   3. **Transición a AWS RDS (cumplimiento final del taller)**:
      - Provisionar instancia MySQL en **Amazon RDS** (`eurekabank-mysql`), configurar VPC/Security Group (puerto `3306` restringido a la IP de trabajo/servidor) y TLS.
      - Ejecutar `01_schema.sql` y `02_seed.sql` en AWS RDS.
-     - Configurar variables `DB_URL` (`jdbc:mysql://<endpoint-rds>:3306/eurekabank_db?useSSL=true&requireSSL=true&serverTimezone=UTC`), `DB_USER` y `DB_PASSWORD` en Payara Server 6.
+     - Configurar variables `DB_URL` (`jdbc:mysql://<endpoint-rds>:3306/eurekabank_db?useSSL=true&requireSSL=true&serverTimezone=UTC&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci`), `DB_USER` y `DB_PASSWORD` en Payara Server 6.
   4. Desplegar `EurekaBankMashup.war` en Payara Server 6 y ejecutar la verificación integral completa sobre AWS RDS.
 
 ---
