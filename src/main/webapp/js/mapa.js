@@ -331,28 +331,75 @@ function mostrarInstrucciones(ruta) {
         return;
     }
 
-    const instrucciones = document.createElement('div');
+    const instrucciones = document.createElement('details');
     instrucciones.className = 'instrucciones';
+    instrucciones.open = previo?.open ?? false;
 
-    const titulo = document.createElement('h4');
+    const titulo = document.createElement('summary');
     titulo.textContent = 'Instrucciones del recorrido';
     instrucciones.appendChild(titulo);
 
     ruta.legs.forEach((tramo, indice) => {
-        const subtitulo = document.createElement('strong');
-        subtitulo.textContent = `Tramo ${indice + 1}`;
-        instrucciones.appendChild(subtitulo);
+        if (ruta.legs.length > 1) {
+            const subtitulo = document.createElement('h5');
+            subtitulo.textContent = `Tramo ${indice + 1}`;
+            instrucciones.appendChild(subtitulo);
+        }
 
+        const lista = document.createElement('ol');
         tramo.steps.forEach((paso) => {
-            const texto = document.createElement('p');
-            const tipo = paso.maneuver ? paso.maneuver.type : 'avanzar';
-            texto.textContent =
-                `${tipo} - ${paso.name || 'Continuar por la vía'} (${(paso.distance / 1000).toFixed(2)} km)`;
-            instrucciones.appendChild(texto);
+            const fila = document.createElement('li');
+            fila.textContent = describirManiobra(paso);
+            if (paso.distance > 0 && paso.maneuver?.type !== 'arrive') {
+                fila.textContent += ' ';
+                const distancia = document.createElement('span');
+                distancia.className = 'distancia-paso';
+                distancia.textContent = paso.distance < 1000
+                    ? `${Math.max(1, Math.round(paso.distance))} m`
+                    : `${(paso.distance / 1000).toLocaleString('es-EC', { maximumFractionDigits: 2 })} km`;
+                fila.appendChild(distancia);
+            }
+            lista.appendChild(fila);
         });
+        instrucciones.appendChild(lista);
     });
 
     contenedor.appendChild(instrucciones);
+}
+
+function describirManiobra({ maneuver: maniobra, name }) {
+    const { type, modifier, exit } = maniobra ?? {};
+    const via = name?.trim();
+    const porVia = ` por ${via || 'la vía'}`;
+    const haciaVia = via ? ` hacia ${via}` : '';
+    const lado = modifier?.endsWith('left') ? ' a la izquierda'
+        : modifier?.endsWith('right') ? ' a la derecha' : '';
+    const giro = modifier === 'uturn' ? 'Da la vuelta en U'
+        : modifier === 'straight' ? 'Sigue recto'
+        : modifier?.startsWith('slight ') ? `Gira ligeramente${lado}`
+        : modifier?.startsWith('sharp ') ? `Haz un giro cerrado${lado}`
+        : `Gira${lado}`;
+
+    switch (type) {
+        case 'depart': return `Inicia el recorrido${porVia}`;
+        case 'arrive': return `Llegaste a tu destino${via ? ` en ${via}` : ''}`;
+        case 'new name': return `Sigue${porVia}`;
+        case 'continue': return lado || modifier === 'uturn' ? `${giro}${porVia}` : `Sigue${porVia}`;
+        case 'merge': return `Incorpórate${lado} a ${via || 'la vía'}`;
+        case 'ramp':
+        case 'on ramp': return `Toma la rampa de entrada${lado}${haciaVia}`;
+        case 'off ramp': return `Toma la salida${lado}${haciaVia}`;
+        case 'fork': return `En la bifurcación, ${lado ? `mantente${lado}` : 'sigue por el ramal de frente'}${haciaVia}`;
+        case 'roundabout':
+        case 'rotary': return exit ? `En la rotonda, toma la salida ${exit}${haciaVia}` : `Entra en la rotonda${haciaVia}`;
+        case 'exit roundabout':
+        case 'exit rotary': return `Sal de la rotonda${haciaVia}`;
+        case 'roundabout turn': return `En la rotonda, ${giro.toLowerCase()}${haciaVia}`;
+        case 'notification':
+        case 'use lane':
+        case undefined: return `Sigue${porVia}`;
+        default: return `${giro}${haciaVia}`;
+    }
 }
 
 function limpiarRutas() {

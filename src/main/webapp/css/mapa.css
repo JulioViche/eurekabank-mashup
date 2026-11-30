@@ -64,16 +64,54 @@
 
 .instrucciones {
     margin-top: 14px;
-    padding-top: 10px;
-    border-top: 1px solid #e2e8f0;
-    max-height: 260px;
-    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid #dbe3ec;
+    border-radius: 8px;
+    background: #f9fbfd;
 }
 
-.instrucciones p {
-    margin: 4px 0;
-    font-size: 0.85rem;
+.instrucciones summary {
+    cursor: pointer;
+    color: #123c69;
+    font-weight: 600;
+}
+
+.instrucciones h5 {
+    margin: 12px 0 0;
+}
+
+.instrucciones ol {
+    margin: 8px 0 0;
+    padding-inline-start: 1.75rem;
+}
+
+.instrucciones li {
+    padding: 8px 0 8px 4px;
+    border-bottom: 1px solid #e2e8f0;
     color: #334155;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.instrucciones li:last-child {
+    border-bottom: 0;
+}
+
+.instrucciones li::marker {
+    color: #123c69;
+    font-weight: 700;
+}
+
+.distancia-paso {
+    display: inline-block;
+    margin-inline-start: 0.5rem;
+    padding-inline: 0.4rem;
+    border-radius: 4px;
+    background: #e8f0f8;
+    color: #123c69;
+    font-size: 0.8rem;
+    white-space: nowrap;
 }
 
 .manual-coords {
