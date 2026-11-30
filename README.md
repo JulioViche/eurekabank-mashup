@@ -25,11 +25,18 @@ Los scripts de esquema y datos semilla se encuentran en `docker/init/`:
 - [01_schema.sql](docker/init/01_schema.sql)
 - [02_seed.sql](docker/init/02_seed.sql)
 
-Para cambiar credenciales, copiar `docker/.env.example` a `docker/.env` (ignorado por Git).
+Copia `docker/.env.example` a `docker/.env` (ignorado por Git) y ajusta estos valores:
+
+| Variable | Uso |
+| :--- | :--- |
+| `MYSQL_DATABASE` | Nombre de la base de datos creada en el contenedor (`eurekabank_db`). |
+| `MYSQL_USER` / `MYSQL_PASSWORD` | Usuario aplicativo usado por la app (`eureka_app` / `eureka_dev_pass`). |
+| `MYSQL_ROOT_PASSWORD` | Solo para el contenedor (`root_dev_pass`). |
+| `DB_URL` / `DB_USER` / `DB_PASSWORD` | Misma conexión para Payara/NetBeans; `JpaUtil` los lee del entorno o propiedades JVM. |
 
 ### Levantar MySQL (Windows + WSL)
 ```powershell
-wsl docker compose -f docker/docker-compose.yml up -d
+wsl docker compose --env-file docker/.env -f docker/docker-compose.yml up -d
 ```
 
 ### Credenciales de prueba incluidas en `02_seed.sql`
