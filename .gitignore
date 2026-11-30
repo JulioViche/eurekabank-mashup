@@ -8,3 +8,8 @@ docker/.env
 .env
 .env.*
 !.env.example
+/certificates/
+*.p12
+*.jks
+*.pfx
+*.pem

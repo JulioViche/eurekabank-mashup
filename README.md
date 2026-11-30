@@ -43,9 +43,9 @@ Copia `docker/.env.example` a `docker/.env` (ignorado por Git) y ajusta estos va
 | `MYSQL_DATABASE` | Nombre de la base de datos creada en el contenedor (`eurekabank_db`). |
 | `MYSQL_USER` / `MYSQL_PASSWORD` | Usuario aplicativo usado por la app (`eureka_app` / `eureka_dev_pass`). |
 | `MYSQL_ROOT_PASSWORD` | Solo para el contenedor (`root_dev_pass`). |
-| `DB_URL` / `DB_USER` / `DB_PASSWORD` | Misma conexión para la app; `JpaUtil` los lee de propiedades JVM, variables de entorno o del `.env` del dominio Payara (sección 3). |
+| `MYSQL_*` / `RDS_ENDPOINT` | La app elige Docker o AWS desde el mismo `.env` de la raíz; `DB_URL` sigue sirviendo como override explícito. |
 
-`docker/.env` es leído por Docker Compose; para Payara, coloca esas mismas tres variables en `glassfish/domains/<dominio>/config/.env` como se describe en la sección 3.
+`docker/.env` es leído por Docker Compose; para la app, copia `.env.example` a la raíz y elige el bloque Docker o AWS (sección 3).
 
 ### Levantar MySQL (Windows + WSL)
 ```powershell
@@ -82,7 +82,7 @@ node --test src/test/js/mapa.test.js
 ## 3. Despliegue en Payara Server 6
 
 1. Registrar Payara Server 6 (Jakarta EE 10) en Apache NetBeans o usar `asadmin`.
-2. Crear un archivo `.env` en `glassfish/domains/<dominio>/config/.env` dentro de la instalación de Payara, con las variables `DB_URL`, `DB_USER` y `DB_PASSWORD`. La aplicación lo lee automáticamente al inicializar JPA; no se empaqueta dentro del WAR.
+2. Copiar [.env.example](.env.example) como `.env` en la **raíz del proyecto** y dejar activo un solo bloque: `MYSQL_*` para Docker local o `RDS_ENDPOINT`/`DB_*` para AWS. Maven copia ese archivo al WAR y la aplicación lo lee al inicializar JPA; no subir `.env` a Git. Reconstruir y desplegar después de cambiarlo. Un `.env` antiguo en `glassfish/domains/<dominio>/config/.env` tiene prioridad; bórralo si quieres usar solo el de la raíz.
 3. Desplegar `target/EurekaBankMashup.war` y acceder a:
    `http://localhost:8080/EurekaBankMashup/` (o al context root que muestre NetBeans, p. ej. `http://localhost:8080/eurekabank-mashup/`). Verificar con `asadmin get applications.application.EurekaBankMashup.context-root`.
 
@@ -92,7 +92,7 @@ node --test src/test/js/mapa.test.js
 
 1. Crear la instancia MySQL en **Amazon RDS** (`eurekabank-mysql`) y habilitar acceso en el puerto `3306` en el Security Group únicamente desde las IPs autorizadas.
 2. Ejecutar [01_schema.sql](database/init/01_schema.sql) y [02_seed.sql](database/init/02_seed.sql) en una base de prueba RDS, usando una cuenta autorizada para crear el esquema. El script de semilla inserta datos de prueba y no está preparado para ejecutarse repetidamente. Crear un usuario aplicativo con permisos limitados sobre `eurekabank_db`.
-3. Usar [.env.example](.env.example) de la raíz como plantilla para definir `DB_URL`, `DB_USER` y `DB_PASSWORD` con el endpoint y las credenciales de RDS. Guardar el resultado como `.env` en el directorio `config` del dominio Payara. No subir credenciales a Git.
-4. Al inicializar JPA, la aplicación carga automáticamente ese archivo. Si no existe, busca `.env` en el directorio de trabajo del proceso. Para indicar otra ruta, configurar la propiedad JVM `eurekabank.env.file` o la variable `EUREKABANK_ENV_FILE`; si la ruta indicada no existe, el inicio de JPA falla. Las propiedades JVM de JPA y las variables de entorno prevalecen sobre el archivo, en ese orden. El formato admite líneas `CLAVE=valor`, comentarios en líneas separadas y valores entre comillas simples o dobles.
-5. La URL usa `sslMode=VERIFY_IDENTITY` para verificar el certificado y el nombre del servidor. Configurar el almacén de confianza de Java usado por Payara con la CA de RDS cuando corresponda; consultar la [documentación de AWS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/ssl-certificate-rotation-mysql.html) y la [de MySQL Connector/J](https://dev.mysql.com/doc/connector-j/en/connector-j-server-authentication.html).
+3. Copiar [.env.example](.env.example) como `.env` en la raíz, comentar el bloque Docker y completar `RDS_ENDPOINT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`, **o** pegar una `DB_URL` completa provista por el equipo. La app construye/usa `jdbc:mysql://<endpoint>:3306/<db>?sslMode=VERIFY_IDENTITY&...&characterEncoding=UTF-8`. No subir credenciales a Git.
+4. Al inicializar JPA, la aplicación lee ese `.env` desde el WAR; también lo busca en el directorio de trabajo y en el `config` del dominio Payara si no está empaquetado. Para indicar otra ruta, usar `eurekabank.env.file` o `EUREKABANK_ENV_FILE`; si la ruta indicada no existe, el inicio falla. Las propiedades JVM de JPA y las variables de entorno prevalecen sobre el archivo. El formato admite `CLAVE=valor`, comentarios y valores entre comillas.
+5. Si la URL usa `sslMode=VERIFY_IDENTITY&fallbackToSystemTrustStore=false&fallbackToSystemKeyStore=false`, copiar el `.p12` a `certificates/` (o al `config` del dominio) y completar `DB_TRUSTSTORE_URL` —acepta `file:///...`—, `DB_TRUSTSTORE_TYPE=PKCS12` y `DB_TRUSTSTORE_PASSWORD`. La aplicación los aplica como `trustCertificateKeyStore*` en la conexión JDBC y como `javax.net.ssl.trustStore*` antes de crear JPA. `certificates/`, `.env` y `*.p12` están ignorados por Git; no subirlos.
 6. Reiniciar/desplegar la aplicación sin modificar código Java.
