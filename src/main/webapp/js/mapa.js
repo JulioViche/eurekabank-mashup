@@ -72,11 +72,11 @@ function establecerUbicacionCliente(latitud, longitud, mensaje) {
 function obtenerUbicacion() {
     const estado = document.getElementById('estadoUbicacion');
     if (!navigator.geolocation) {
-        estado.textContent = 'El navegador no soporta geolocalización. Use la ubicación manual.';
+        estado.textContent = 'Tu navegador no admite geolocalización. Marca un punto en el mapa o ingresa coordenadas.';
         return;
     }
 
-    estado.textContent = 'Obteniendo ubicación actual...';
+    estado.textContent = 'Buscando tu ubicación…';
     navigator.geolocation.getCurrentPosition(
         (position) => {
             establecerUbicacionCliente(
@@ -89,16 +89,16 @@ function obtenerUbicacion() {
             let mensaje;
             switch (error.code) {
                 case error.PERMISSION_DENIED:
-                    mensaje = 'No se autorizó la ubicación. Puede indicar un punto en el mapa o ingresar coordenadas.';
+                    mensaje = 'No se autorizó el acceso a tu ubicación. Marca un punto en el mapa o ingresa coordenadas.';
                     break;
                 case error.POSITION_UNAVAILABLE:
-                    mensaje = 'No se pudo determinar la ubicación. Use la selección manual.';
+                    mensaje = 'No se pudo determinar tu ubicación. Marca un punto en el mapa o ingresa coordenadas.';
                     break;
                 case error.TIMEOUT:
-                    mensaje = 'Tiempo agotado al obtener ubicación. Use la selección manual.';
+                    mensaje = 'La búsqueda tardó demasiado. Marca un punto en el mapa o ingresa coordenadas.';
                     break;
                 default:
-                    mensaje = 'Error de geolocalización. Use la selección manual.';
+                    mensaje = 'No se pudo obtener tu ubicación. Marca un punto en el mapa o ingresa coordenadas.';
             }
             estado.textContent = mensaje;
         },
@@ -113,7 +113,8 @@ function obtenerUbicacion() {
 function activarSeleccionManualEnMapa() {
     seleccionManualEnMapa = true;
     document.getElementById('estadoUbicacion').textContent =
-        'Haga clic sobre el mapa para fijar su ubicación actual.';
+        'Selecciona tu punto de partida en el mapa.';
+    document.getElementById('map').scrollIntoView({ block: 'nearest' });
 }
 
 function aplicarCoordenadasManuales() {
@@ -122,7 +123,8 @@ function aplicarCoordenadasManuales() {
     const lat = Number(latRaw);
     const lng = Number(lngRaw);
     if (!latRaw || !lngRaw || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-        alert('Ingrese coordenadas geográficas válidas.');
+        document.getElementById('estadoUbicacion').textContent =
+            'Ingresa una latitud entre −90 y 90 y una longitud entre −180 y 180.';
         return;
     }
     establecerUbicacionCliente(lat, lng, 'Ubicación manual aplicada correctamente.');
@@ -181,25 +183,21 @@ function mostrarAgencia() {
         .bindPopup(`<b>${escapeHTML(agencia.nombre)}</b>`);
     marcadorAgencia.openPopup();
 
-    datosEl.textContent =
-        `${agencia.nombre}\n`
-        + `${agencia.direccion} (${agencia.ciudad}, ${agencia.provincia})\n`
+    const nombre = document.createElement('strong');
+    nombre.textContent = agencia.nombre;
+    datosEl.replaceChildren(nombre,
+        `\n${agencia.direccion} (${agencia.ciudad}, ${agencia.provincia})\n`
         + `Teléfono: ${agencia.telefono || 'No disponible'}\n`
         + `Horario: ${agencia.horario || 'No disponible'}\n`
-        + `Servicios: ${agencia.servicios || 'No disponibles'}`;
+        + `Servicios: ${agencia.servicios || 'No disponibles'}`);
 
     mapa.setView(posicion, 14);
 }
 
 async function calcularRutas() {
     if (!ubicacionCliente) {
-        alert('Primero obtenga su ubicación actual o márquela manualmente en el mapa.');
-        return;
-    }
-    const id = document.getElementById('agencia').value;
-    const agencia = agencias.find((a) => String(a.idAgencia) === id);
-    if (!agencia) {
-        alert('Seleccione una agencia bancaria.');
+        document.getElementById('estadoUbicacion').textContent = 'Primero elige un punto de partida.';
+        document.getElementById('btnUbicacion').focus();
         return;
     }
 
@@ -213,7 +211,7 @@ async function calcularRutas() {
     invalidarRutas();
     const consulta = consultaRutas;
     try {
-        contenedor.textContent = 'Calculando rutas con OSRM...';
+        estado.textContent = 'Calculando el recorrido…';
         const respuesta = await fetch(url);
         if (!respuesta.ok) {
             throw new Error('Error de comunicación con OSRM');
@@ -226,7 +224,7 @@ async function calcularRutas() {
     } catch (error) {
         if (consulta !== consultaRutas) return;
         console.error(error);
-        contenedor.textContent = 'No fue posible calcular las rutas en este momento. Intente nuevamente.';
+        estado.textContent = 'No se pudo calcular el recorrido. Inténtalo de nuevo.';
     }
 }
 
@@ -234,33 +232,27 @@ function mostrarRutas(rutas) {
     limpiarRutas();
     rutasDisponibles = rutas;
 
-    const contenedor = document.getElementById('resultadosRutas');
+    const estado = document.getElementById('estadoRutas');
     contenedor.replaceChildren();
     rutaSeleccionada = null;
 
     rutas.forEach((ruta, indice) => {
-        const distanciaKm = ruta.distance / 1000;
-        const minutos = ruta.duration / 60;
-
-        const tarjeta = document.createElement('div');
+        const tarjeta = document.createElement('button');
+        tarjeta.type = 'button';
         tarjeta.className = 'ruta';
         tarjeta.dataset.indice = String(indice);
+        tarjeta.setAttribute('aria-pressed', 'false');
 
-        const titulo = document.createElement('h4');
-        titulo.textContent = `Ruta alternativa ${indice + 1}`;
+        const titulo = document.createElement('span');
+        titulo.textContent = `Ruta ${indice + 1}`;
+        const metricas = document.createElement('span');
+        metricas.className = 'ruta-metricas';
+        const distancia = (ruta.distance / 1000).toLocaleString('es-EC', { maximumFractionDigits: 2 });
+        const minutos = Math.round(ruta.duration / 60);
+        metricas.textContent = `${distancia} km · ${minutos} min`;
 
-        const distancia = document.createElement('p');
-        distancia.textContent = `Distancia: ${distanciaKm.toFixed(2)} km`;
-
-        const tiempo = document.createElement('p');
-        tiempo.textContent = `Tiempo estimado: ${minutos.toFixed(0)} minutos`;
-
-        const boton = document.createElement('button');
-        boton.type = 'button';
-        boton.textContent = 'Seleccionar esta ruta';
-        boton.addEventListener('click', () => seleccionarRuta(indice, rutas));
-
-        tarjeta.append(titulo, distancia, tiempo, boton);
+        tarjeta.append(titulo, metricas);
+        tarjeta.addEventListener('click', () => seleccionarRuta(indice, rutas));
         contenedor.appendChild(tarjeta);
     });
 
@@ -300,7 +292,7 @@ function seleccionarRuta(indice, rutas) {
     rutaSeleccionada = rutas[indice];
 
     document.querySelectorAll('#resultadosRutas .ruta').forEach((el) => {
-        el.classList.toggle('activa', el.dataset.indice === String(indice));
+        el.setAttribute('aria-pressed', String(el.dataset.indice === String(indice)));
     });
 
     const linea = L.geoJSON(rutaSeleccionada.geometry, {
@@ -313,10 +305,7 @@ function seleccionarRuta(indice, rutas) {
     rutasDibujadas.push(linea);
     mapa.fitBounds(linea.getBounds(), { padding: [30, 30] });
 
-    const distancia = (rutaSeleccionada.distance / 1000).toFixed(2);
-    const tiempo = (rutaSeleccionada.duration / 60).toFixed(0);
-    document.getElementById('estadoUbicacion').textContent =
-        `Ruta ${indice + 1} seleccionada: ${distancia} km, ${tiempo} minutos aproximadamente.`;
+    document.getElementById('estadoRutas').textContent = `Ruta ${indice + 1} seleccionada en el mapa.`;
 
     mostrarInstrucciones(rutaSeleccionada);
 }
@@ -414,3 +403,4 @@ function invalidarRutas() {
     rutaSeleccionada = null;
     document.getElementById('resultadosRutas').textContent = '';
 }
+    document.getElementById('estadoRutas').textContent = 'Las rutas aparecerán aquí al calcular el recorrido.';

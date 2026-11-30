@@ -10,51 +10,71 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/mapa.css">
 </head>
-<body>
+<body class="agencias-page">
 <div class="container">
     <%@ include file="/WEB-INF/views/fragments/nav.jspf" %>
 
-    <div class="map-layout">
-        <section class="panel">
-            <h3>Localización de agencias</h3>
+    <main>
+        <header class="map-intro">
+            <h2>Agencias y rutas</h2>
+            <p>Encuentra una agencia de EurekaBank y planifica cómo llegar.</p>
+        </header>
 
-            <button type="button" id="btnUbicacion">Obtener mi ubicación actual</button>
-            <button type="button" id="btnUbicacionMapa" class="btn-secondary">Marcar ubicación en el mapa</button>
-            <p id="estadoUbicacion" class="muted">Esperando ubicación del cliente...</p>
-
-            <div class="manual-coords">
-                <label>Ubicación manual (latitud / longitud):</label>
-                <div class="form-grid">
-                    <input type="number" id="latManual" step="0.000001" placeholder="Latitud (-0.180653)">
-                    <input type="number" id="lngManual" step="0.000001" placeholder="Longitud (-78.467834)">
+        <div class="map-layout">
+            <section class="map-card map-controls" aria-labelledby="tituloOrigen">
+                <h3 id="tituloOrigen">Punto de partida</h3>
+                <div class="location-actions">
+                    <button type="button" id="btnUbicacion" class="map-secondary">Usar mi ubicación</button>
+                    <button type="button" id="btnUbicacionMapa" class="map-secondary">Marcar en el mapa</button>
                 </div>
-                <button type="button" id="btnAplicarManual" class="btn-secondary">Aplicar coordenadas</button>
+                <p id="estadoUbicacion" class="map-status" role="status">Elige desde dónde quieres salir.</p>
+
+                <details class="manual-coords">
+                    <summary>Ingresar coordenadas</summary>
+                    <div class="coordinate-fields">
+                        <div>
+                            <label for="latManual">Latitud</label>
+                            <input type="number" id="latManual" step="any" min="-90" max="90" placeholder="-0.180653">
+                        </div>
+                        <div>
+                            <label for="lngManual">Longitud</label>
+                            <input type="number" id="lngManual" step="any" min="-180" max="180" placeholder="-78.467834">
+                        </div>
+                    </div>
+                    <button type="button" id="btnAplicarManual" class="map-secondary">Aplicar coordenadas</button>
+                </details>
+
+                <div class="map-destination">
+                    <h3>Destino</h3>
+                    <label for="agencia">Agencia</label>
+                    <select id="agencia" required>
+                        <option value="">Elige una agencia</option>
+                    </select>
+                    <div id="datosAgencia" class="agencia-box" aria-live="polite"></div>
+
+                    <label for="criterio">Tipo de ruta</label>
+                    <select id="criterio">
+                        <option value="tiempo">Ruta más rápida</option>
+                        <option value="distancia">Ruta más corta</option>
+                        <option value="equilibrada">Ruta equilibrada</option>
+                    </select>
+                    <button type="button" id="btnRutas">Calcular rutas</button>
+                </div>
+            </section>
+
+            <div class="map-content">
+                <section class="map-card map-preview" aria-labelledby="tituloMapa">
+                    <h3 id="tituloMapa">Mapa de agencias</h3>
+                    <div id="map"></div>
+                </section>
+                <section class="map-card map-results" aria-labelledby="tituloRutas">
+                    <h3 id="tituloRutas">Rutas disponibles</h3>
+                    <p id="estadoRutas" class="map-status" role="status">Las rutas aparecerán aquí al calcular el recorrido.</p>
+                    <div id="resultadosRutas"></div>
+                </section>
             </div>
-
-            <label for="agencia">Seleccione una agencia:</label>
-            <select id="agencia">
-                <option value="">Seleccione una agencia</option>
-            </select>
-
-            <label for="criterio">Criterio para seleccionar la ruta:</label>
-            <select id="criterio">
-                <option value="tiempo">Ruta más rápida</option>
-                <option value="distancia">Ruta más corta</option>
-                <option value="equilibrada">Ruta equilibrada</option>
-            </select>
-
-            <button type="button" id="btnRutas">Calcular rutas</button>
-
-            <div id="datosAgencia" class="agencia-box"></div>
-
-            <h3>Rutas disponibles</h3>
-            <div id="resultadosRutas"></div>
-        </section>
-
-        <section class="mapa">
-            <div id="map"></div>
-        </section>
-    </div>
+        </div>
+    </main>
 </div>
 
 <script>
