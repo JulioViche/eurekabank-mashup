@@ -17,7 +17,7 @@
         <class>com.eurekabank.model.Agencia</class>
 
         <properties>
-            <!-- Los valores de conexion se sobreescriben en JpaUtil desde DB_URL / DB_USER / DB_PASSWORD -->
+            <!-- JpaUtil aplica la configuracion externa DB_URL / DB_USER / DB_PASSWORD -->
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
             <property name="jakarta.persistence.jdbc.url"
                       value="jdbc:mysql://localhost:3306/eurekabank_db?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC"/>
