@@ -18,6 +18,7 @@ let rutasDibujadas = [];
 let rutasDisponibles = [];
 let rutaSeleccionada = null;
 let seleccionManualEnMapa = false;
+let consultaRutas = 0;
 
 document.addEventListener('DOMContentLoaded', () => {
     cargarAgencias();
@@ -52,6 +53,7 @@ function escapeHTML(valor) {
 }
 
 function establecerUbicacionCliente(latitud, longitud, mensaje) {
+    invalidarRutas();
     ubicacionCliente = [latitud, longitud];
     document.getElementById('estadoUbicacion').textContent = mensaje;
     document.getElementById('latManual').value = latitud.toFixed(6);
@@ -160,6 +162,7 @@ async function cargarAgencias() {
 }
 
 function mostrarAgencia() {
+    invalidarRutas();
     const id = document.getElementById('agencia').value;
     const agencia = agencias.find((a) => String(a.idAgencia) === id);
     const datosEl = document.getElementById('datosAgencia');
@@ -207,6 +210,8 @@ async function calcularRutas() {
         + `?alternatives=true&overview=full&geometries=geojson&steps=true`;
 
     const contenedor = document.getElementById('resultadosRutas');
+    invalidarRutas();
+    const consulta = consultaRutas;
     try {
         contenedor.textContent = 'Calculando rutas con OSRM...';
         const respuesta = await fetch(url);
@@ -217,8 +222,9 @@ async function calcularRutas() {
         if (datos.code !== 'Ok' || !datos.routes || datos.routes.length === 0) {
             throw new Error('No se encontraron rutas disponibles.');
         }
-        mostrarRutas(datos.routes);
+        if (consulta === consultaRutas) mostrarRutas(datos.routes);
     } catch (error) {
+        if (consulta !== consultaRutas) return;
         console.error(error);
         contenedor.textContent = 'No fue posible calcular las rutas en este momento. Intente nuevamente.';
     }
@@ -352,4 +358,12 @@ function mostrarInstrucciones(ruta) {
 function limpiarRutas() {
     rutasDibujadas.forEach((linea) => mapa.removeLayer(linea));
     rutasDibujadas = [];
+}
+
+function invalidarRutas() {
+    consultaRutas++;
+    limpiarRutas();
+    rutasDisponibles = [];
+    rutaSeleccionada = null;
+    document.getElementById('resultadosRutas').textContent = '';
 }

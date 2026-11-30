@@ -49,7 +49,6 @@ public class PagoService {
                 qr = em.createQuery(
                     "SELECT q FROM CodigoQR q "
                     + "JOIN FETCH q.establecimiento e "
-                    + "JOIN FETCH e.cuentaReceptora "
                     + "WHERE q.token = :token",
                     CodigoQR.class)
                     .setParameter("token", tokenQR)
@@ -155,19 +154,13 @@ public class PagoService {
             Pago pago;
             try {
                 pago = em.createQuery(
-                    "SELECT p FROM Pago p "
-                    + "JOIN FETCH p.establecimiento e "
-                    + "JOIN FETCH e.cuentaReceptora "
-                    + "JOIN FETCH p.cuentaOrigen "
-                    + "WHERE p.referencia = :ref",
+                    "SELECT p FROM Pago p WHERE p.referencia = :ref AND p.cliente.idCliente = :cliente",
                     Pago.class)
                     .setParameter("ref", referencia.trim())
+                    .setParameter("cliente", idCliente)
+                    .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                     .getSingleResult();
             } catch (NoResultException e) {
-                throw new IllegalArgumentException("Pago no encontrado");
-            }
-
-            if (!pago.getCliente().getIdCliente().equals(idCliente)) {
                 throw new SecurityException("No está autorizado para anular este pago");
             }
             if (!"CONFIRMADO".equals(pago.getEstado())) {

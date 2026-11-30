@@ -46,6 +46,7 @@ class ConversionServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.convertir(new BigDecimal("-5"), "USD", "EUR"));
         assertThrows(IllegalArgumentException.class, () -> service.convertir(new BigDecimal("10"), "US", "EUR"));
+        assertThrows(IllegalArgumentException.class, () -> service.convertir(new BigDecimal("10"), "ZZZ", "ZZZ"));
         assertThrows(IllegalStateException.class, () -> service.convertir(new BigDecimal("100"), "USD", "EUR"));
     }
 }

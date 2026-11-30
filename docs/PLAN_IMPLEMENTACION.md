@@ -24,8 +24,9 @@ Para integrar las tres partes del taller de forma coherente y compilable (refere
 ```text
 eurekabank-mashup/
 ├── docker/
-│   ├── docker-compose.yml               # MySQL provisional para pruebas locales
-│   └── init/
+│   └── docker-compose.yml               # MySQL provisional para pruebas locales
+├── database/
+│   └── init/                            # Scripts compartidos por MySQL local y AWS RDS
 │       ├── 01_schema.sql                # DDL unificado de las 8 tablas
 │       └── 02_seed.sql                  # Datos de prueba (BCrypt real, comercio, >=5 agencias)
 ├── docs/

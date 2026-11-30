@@ -29,6 +29,22 @@
         </form>
     </section>
 
+    <c:if test="${sessionScope.rol == 'ADMIN' && not empty establecimientos}">
+        <section class="card">
+            <h3>Emitir código QR</h3>
+            <form method="post" action="${pageContext.request.contextPath}/pago-qr">
+                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                <label for="idEstablecimiento">Establecimiento</label>
+                <select name="idEstablecimiento" id="idEstablecimiento" required>
+                    <c:forEach var="comercio" items="${establecimientos}">
+                        <option value="${comercio.idEstablecimiento}"><c:out value="${comercio.nombre}" /></option>
+                    </c:forEach>
+                </select>
+                <button type="submit">Emitir código</button>
+            </form>
+        </section>
+    </c:if>
+
     <c:if test="${sessionScope.rol == 'ADMIN' && not empty qrsActivos}">
         <section class="card">
             <h3>Códigos QR activos (Vista Administrador)</h3>
