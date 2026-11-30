@@ -115,9 +115,11 @@ function activarSeleccionManualEnMapa() {
 }
 
 function aplicarCoordenadasManuales() {
-    const lat = Number(document.getElementById('latManual').value);
-    const lng = Number(document.getElementById('lngManual').value);
-    if (Number.isNaN(lat) || Number.isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    const latRaw = document.getElementById('latManual').value.trim();
+    const lngRaw = document.getElementById('lngManual').value.trim();
+    const lat = Number(latRaw);
+    const lng = Number(lngRaw);
+    if (!latRaw || !lngRaw || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
         alert('Ingrese coordenadas geográficas válidas.');
         return;
     }

@@ -4,8 +4,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.HashSet;
-import java.util.Set;
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -47,25 +48,38 @@ public final class CsrfUtil {
     }
 
     @SuppressWarnings("unchecked")
-    public static void registrarClaveIdempotencia(HttpSession session, String clave) {
+    public static void registrarClaveIdempotencia(HttpSession session, String clave, String tokenQR) {
         synchronized (session) {
-            Set<String> claves = (Set<String>) session.getAttribute(IDEMPOTENCY_KEYS_ATTR);
+            Map<String, PagoPendiente> claves = (Map<String, PagoPendiente>) session.getAttribute(IDEMPOTENCY_KEYS_ATTR);
             if (claves == null) {
-                claves = new HashSet<>();
+                claves = new HashMap<>();
                 session.setAttribute(IDEMPOTENCY_KEYS_ATTR, claves);
             }
-            claves.add(clave);
+            claves.put(clave, new PagoPendiente(tokenQR, null, null, null));
         }
     }
 
     @SuppressWarnings("unchecked")
-    public static boolean fueClaveEmitidaEnSesion(HttpSession session, String clave) {
-        if (session == null || clave == null) {
+    public static boolean vincularClaveIdempotencia(HttpSession session, String clave, String tokenQR,
+                                                     Long idCliente, Long idCuenta, BigDecimal importe) {
+        if (session == null || clave == null || tokenQR == null || idCliente == null || idCuenta == null
+            || importe == null || importe.signum() <= 0 || importe.scale() > 2) {
             return false;
         }
         synchronized (session) {
-            Set<String> claves = (Set<String>) session.getAttribute(IDEMPOTENCY_KEYS_ATTR);
-            return claves != null && claves.contains(clave);
+            Map<String, PagoPendiente> claves = (Map<String, PagoPendiente>) session.getAttribute(IDEMPOTENCY_KEYS_ATTR);
+            PagoPendiente pago = claves == null ? null : claves.get(clave);
+            if (pago == null || !pago.tokenQR().equals(tokenQR)) {
+                return false;
+            }
+            if (pago.idCliente() == null) {
+                claves.put(clave, new PagoPendiente(tokenQR, idCliente, idCuenta, importe));
+                return true;
+            }
+            return pago.idCliente().equals(idCliente) && pago.idCuenta().equals(idCuenta)
+                && pago.importe().compareTo(importe) == 0;
         }
     }
+
+    private record PagoPendiente(String tokenQR, Long idCliente, Long idCuenta, BigDecimal importe) {}
 }

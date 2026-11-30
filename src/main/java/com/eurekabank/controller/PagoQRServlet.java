@@ -38,7 +38,7 @@ public class PagoQRServlet extends HttpServlet {
         Long clienteId = ServletHelper.getClienteId(request);
         List<Cuenta> cuentas = cuentaService.listarActivasPorCliente(clienteId);
         String claveIdempotencia = UUID.randomUUID().toString();
-        CsrfUtil.registrarClaveIdempotencia(request.getSession(false), claveIdempotencia);
+        CsrfUtil.registrarClaveIdempotencia(request.getSession(false), claveIdempotencia, token);
 
         request.setAttribute("establecimiento", qr.getEstablecimiento());
         request.setAttribute("token", token);

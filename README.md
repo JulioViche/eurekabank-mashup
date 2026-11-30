@@ -47,6 +47,12 @@ mvn clean test package
 
 Esto ejecuta la suite de pruebas JUnit 5 y genera `target/EurekaBankMashup.war`.
 
+La validación de coordenadas del mapa se comprueba con Node.js:
+
+```powershell
+node --test src/test/js/mapa.test.js
+```
+
 ---
 
 ## 3. Despliegue en Payara Server 6

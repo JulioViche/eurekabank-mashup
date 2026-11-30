@@ -33,7 +33,7 @@ public class ConfirmarPagoServlet extends HttpServlet {
             String clave = request.getParameter("claveIdempotencia");
 
             if (clave == null || !clave.matches("[0-9a-fA-F-]{36}")
-                || !CsrfUtil.fueClaveEmitidaEnSesion(session, clave)) {
+                || !CsrfUtil.vincularClaveIdempotencia(session, clave, token, idCliente, idCuenta, importe)) {
                 response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Clave de idempotencia inválida");
                 return;
             }
