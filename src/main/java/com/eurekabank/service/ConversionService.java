@@ -6,6 +6,7 @@ import com.eurekabank.integration.FrankfurterClient;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.Locale;
 
 /**
@@ -65,6 +66,7 @@ public class ConversionService {
         if (!normalizado.matches("[A-Z]{3}")) {
             throw new IllegalArgumentException("Código de moneda inválido: " + codigo);
         }
+        Currency.getInstance(normalizado);
         return normalizado;
     }
 }

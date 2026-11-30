@@ -10,10 +10,15 @@ import com.eurekabank.repository.MovimientoRepository;
 import com.eurekabank.repository.PagoRepository;
 import com.eurekabank.service.PagoService;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -114,6 +119,39 @@ class PagoServiceTest {
             IllegalStateException.class,
             () -> pagoService.anularPago(referencia, seed.idCliente())
         );
+    }
+
+    @Test
+    void dosAnulacionesConcurrentesSoloRegistranUnReverso() throws Exception {
+        String referencia = pagoService.procesarPago(seed.idCliente(), seed.idCuentaActiva(),
+            seed.tokenActivo(), new BigDecimal("100.00"), UUID.randomUUID().toString());
+        try (var executor = Executors.newFixedThreadPool(2);
+             EntityManager bloqueo = JpaUtil.getEntityManager()) {
+            bloqueo.getTransaction().begin();
+            bloqueo.find(Cuenta.class, seed.idCuentaActiva(), LockModeType.PESSIMISTIC_WRITE);
+            var iniciadas = new CountDownLatch(2);
+            Callable<Boolean> anular = () -> {
+                iniciadas.countDown();
+                try {
+                    pagoService.anularPago(referencia, seed.idCliente());
+                    return true;
+                } catch (IllegalStateException e) {
+                    return false;
+                }
+            };
+            var primera = executor.submit(anular);
+            var segunda = executor.submit(anular);
+            try {
+                assertTrue(iniciadas.await(2, TimeUnit.SECONDS));
+                Thread.sleep(500);
+            } finally {
+                bloqueo.getTransaction().rollback();
+            }
+            assertNotEquals(primera.get(5, TimeUnit.SECONDS), segunda.get(5, TimeUnit.SECONDS));
+        }
+        assertEquals(1L, movimientoRepository.listarPorCuenta(seed.idCuentaActiva()).stream()
+            .filter(m -> "REVERSO_QR_ENTRADA".equals(m.getTipo())).count());
+        assertEquals(new BigDecimal("2500.00"), cuentaRepository.buscarPorId(seed.idCuentaActiva()).orElseThrow().getSaldo());
     }
 
     @Test
