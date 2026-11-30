@@ -15,7 +15,7 @@ Para la entrega, Payara se conecta a Amazon RDS for MySQL. Sigue la sección 4 p
 - **Modelo:** entidades JPA en `src/main/java/com/eurekabank/model/`, apoyadas por `service/` para reglas de negocio y `repository/` para consultas. Los servicios transaccionales también gestionan operaciones JPA directamente.
 - **Vista:** JSP en `src/main/webapp/WEB-INF/views/`, con CSS y JavaScript en `src/main/webapp/`.
 - **Controlador:** servlets en `src/main/java/com/eurekabank/controller/`, que reciben las peticiones y seleccionan la vista o respuesta. Algunos consultan repositorios directamente.
-- **Persistencia:** `src/main/resources/META-INF/persistence.xml` y `config/JpaUtil.java` configuran Hibernate y la conexión. `database/init/` contiene los scripts compartidos por MySQL local y AWS RDS; `docker/` contiene la infraestructura local.
+- **Persistencia:** `src/main/resources/META-INF/eurekabank-persistence.xml` y `config/JpaUtil.java` configuran Hibernate y la conexión. `database/init/` contiene los scripts compartidos por MySQL local y AWS RDS; `docker/` contiene la infraestructura local.
 
 ---
 
@@ -23,7 +23,7 @@ Para la entrega, Payara se conecta a Amazon RDS for MySQL. Sigue la sección 4 p
 
 1. **File → Open Project...** y seleccionar la carpeta raíz que contiene `pom.xml`. NetBeans lo reconoce como proyecto **Maven**; no necesita `nbproject/` ni `web.xml` porque los servlets, filtros y listeners están registrados con anotaciones.
 2. Verificar en **Tools → Java Platforms** que esté disponible **JDK 21** y usarlo como plataforma del proyecto (`pom.xml` compila con `release 21`).
-3. Registrar **Payara Server 6** (Jakarta EE 10) en **Services → Servers** y asignarlo como servidor en las propiedades del proyecto (*Run*). No usar Tomcat 9 porque usa `javax.*` en lugar de `jakarta.*`.
+3. Registrar la instalación de **Payara Server** en **Services → Servers** y asignarla al proyecto (*Run*). El despliegue local con Amazon RDS se verificó en Payara Server 7.2026.10 y Java 21.
 4. Configurar la conexión a MySQL local o AWS RDS según las secciones siguientes y ejecutar **Run Project (F6)**. NetBeans compilará y desplegará en `http://localhost:8080/EurekaBankMashup/`.
 
 > Hibernate valida el esquema al inicializar JPA, normalmente en la primera operación que consulta MySQL. La aplicación no crea las tablas automáticamente.
@@ -68,9 +68,9 @@ node --test src/test/js/mapa.test.js
 
 ---
 
-## 3. Despliegue en Payara Server 6
+## 3. Despliegue en Payara Server
 
-1. Registrar Payara Server 6 (Jakarta EE 10) en Apache NetBeans o usar `asadmin`.
+1. Registrar Payara Server en Apache NetBeans o usar `asadmin`.
 2. Crear un archivo `.env` en `glassfish/domains/<dominio>/config/.env` dentro de la instalación de Payara, con las variables `DB_URL`, `DB_USER` y `DB_PASSWORD`. La aplicación lo lee automáticamente al inicializar JPA; no se empaqueta dentro del WAR.
 3. Desplegar `target/EurekaBankMashup.war` y acceder a:
    `http://localhost:8080/EurekaBankMashup/`
@@ -81,7 +81,4 @@ node --test src/test/js/mapa.test.js
 
 1. Crear la instancia MySQL en **Amazon RDS** (`eurekabank-mysql`) y habilitar acceso en el puerto `3306` en el Security Group únicamente desde las IPs autorizadas.
 2. Ejecutar [01_schema.sql](database/init/01_schema.sql) y [02_seed.sql](database/init/02_seed.sql) en una base de prueba RDS, usando una cuenta autorizada para crear el esquema. El script de semilla inserta datos de prueba y no está preparado para ejecutarse repetidamente. Crear un usuario aplicativo con permisos limitados sobre `eurekabank_db`.
-3. Usar [.env.example](.env.example) de la raíz como plantilla para definir `DB_URL`, `DB_USER` y `DB_PASSWORD` con el endpoint y las credenciales de RDS. Guardar el resultado como `.env` en el directorio `config` del dominio Payara. No subir credenciales a Git.
-4. Al inicializar JPA, la aplicación carga automáticamente ese archivo. Si no existe, busca `.env` en el directorio de trabajo del proceso. Para indicar otra ruta, configurar la propiedad JVM `eurekabank.env.file` o la variable `EUREKABANK_ENV_FILE`; si la ruta indicada no existe, el inicio de JPA falla. Las propiedades JVM de JPA y las variables de entorno prevalecen sobre el archivo, en ese orden. El formato admite líneas `CLAVE=valor`, comentarios en líneas separadas y valores entre comillas simples o dobles.
-5. La URL usa `sslMode=VERIFY_IDENTITY` para verificar el certificado y el nombre del servidor. Configurar el almacén de confianza de Java usado por Payara con la CA de RDS cuando corresponda; consultar la [documentación de AWS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/ssl-certificate-rotation-mysql.html) y la [de MySQL Connector/J](https://dev.mysql.com/doc/connector-j/en/connector-j-server-authentication.html).
-6. Reiniciar/desplegar la aplicación sin modificar código Java.
+3. Copiar [.env.example](.env.example) y seguir la [guía de RDS y Payara](AGENTS.md#configurar-payara-con-rds) para obtener las credenciales, configurar TLS y verificar el inicio de sesión.

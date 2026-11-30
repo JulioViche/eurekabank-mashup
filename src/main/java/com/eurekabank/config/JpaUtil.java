@@ -2,7 +2,7 @@ package com.eurekabank.config;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
+import org.hibernate.jpa.boot.spi.Bootstrap;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,14 +26,20 @@ public final class JpaUtil {
         if (factory == null || !factory.isOpen()) {
             synchronized (JpaUtil.class) {
                 if (factory == null || !factory.isOpen()) {
-                    factory = Persistence.createEntityManagerFactory(
-                        PERSISTENCE_UNIT,
-                        cargarPropiedadesOverride()
-                    );
+                    factory = crearFactory(cargarPropiedadesOverride());
                 }
             }
         }
         return factory;
+    }
+
+    private static EntityManagerFactory crearFactory(Map<String, Object> propiedades) {
+        // Payara no debe inicializar esta unidad antes de que JpaUtil cargue la conexión.
+        return Bootstrap.getEntityManagerFactoryBuilder(
+            JpaUtil.class.getResource("/META-INF/eurekabank-persistence.xml"),
+            PERSISTENCE_UNIT,
+            propiedades
+        ).build();
     }
 
     /**
@@ -47,6 +53,9 @@ public final class JpaUtil {
         putIfPresent(props, archivo, "jakarta.persistence.jdbc.url", "DB_URL");
         putIfPresent(props, archivo, "jakarta.persistence.jdbc.user", "DB_USER");
         putIfPresent(props, archivo, "jakarta.persistence.jdbc.password", "DB_PASSWORD");
+        putIfPresent(props, archivo, "hibernate.connection.trustCertificateKeyStoreUrl", "DB_TRUSTSTORE_URL");
+        putIfPresent(props, archivo, "hibernate.connection.trustCertificateKeyStoreType", "DB_TRUSTSTORE_TYPE");
+        putIfPresent(props, archivo, "hibernate.connection.trustCertificateKeyStorePassword", "DB_TRUSTSTORE_PASSWORD");
         putIfPresent(props, archivo, "hibernate.dialect", "HIBERNATE_DIALECT");
         putIfPresent(props, archivo, "hibernate.hbm2ddl.auto", "HIBERNATE_HBM2DDL_AUTO");
         putIfPresent(props, archivo, "hibernate.show_sql", "HIBERNATE_SHOW_SQL");
@@ -115,7 +124,7 @@ public final class JpaUtil {
      */
     public static synchronized void initWithProperties(Map<String, Object> customProps) {
         close();
-        factory = Persistence.createEntityManagerFactory(PERSISTENCE_UNIT, customProps);
+        factory = crearFactory(customProps);
     }
 
     public static synchronized void close() {

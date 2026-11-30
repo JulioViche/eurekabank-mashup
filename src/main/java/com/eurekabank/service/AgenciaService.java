@@ -10,6 +10,7 @@ import java.util.List;
  */
 public class AgenciaService {
 
+    private static final System.Logger LOG = System.getLogger(AgenciaService.class.getName());
     private final AgenciaRepository repository;
 
     public AgenciaService() {
@@ -23,10 +24,18 @@ public class AgenciaService {
     public List<AgenciaDTO> obtenerAgenciasDisponibles() {
         List<Agencia> agencias = repository.listarAgenciasActivas();
         return agencias.stream()
-            .filter(a -> a.getLatitud() != null && a.getLongitud() != null)
-            .filter(a -> a.getLatitud().doubleValue() >= -90.0 && a.getLatitud().doubleValue() <= 90.0)
-            .filter(a -> a.getLongitud().doubleValue() >= -180.0 && a.getLongitud().doubleValue() <= 180.0)
+            .filter(this::tieneCoordenadasValidas)
             .map(AgenciaDTO::fromEntity)
             .toList();
+    }
+
+    private boolean tieneCoordenadasValidas(Agencia agencia) {
+        boolean validas = agencia.getLatitud() != null && agencia.getLongitud() != null
+            && Math.abs(agencia.getLatitud().doubleValue()) <= 90
+            && Math.abs(agencia.getLongitud().doubleValue()) <= 180;
+        if (!validas) {
+            LOG.log(System.Logger.Level.WARNING, "Agencia {0} excluida por coordenadas inválidas", agencia.getIdAgencia());
+        }
+        return validas;
     }
 }

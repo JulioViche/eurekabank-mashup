@@ -17,8 +17,17 @@ import java.util.List;
 @WebServlet("/conversion")
 public class ConversionServlet extends HttpServlet {
 
-    private final ConversionService conversionService = new ConversionService();
-    private final CuentaService cuentaService = new CuentaService();
+    private final ConversionService conversionService;
+    private final CuentaService cuentaService;
+
+    public ConversionServlet() {
+        this(new ConversionService(), new CuentaService());
+    }
+
+    ConversionServlet(ConversionService conversionService, CuentaService cuentaService) {
+        this.conversionService = conversionService;
+        this.cuentaService = cuentaService;
+    }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
