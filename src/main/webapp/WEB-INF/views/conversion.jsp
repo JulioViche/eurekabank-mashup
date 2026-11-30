@@ -17,7 +17,7 @@
         <p class="muted">Mashup integrado con el servicio REST externo Frankfurter API (conversión informativa; no modifica saldos).</p>
 
         <c:if test="${not empty error}">
-            <div class="alert alert-error"><c:out value="${error}" /></div>
+            <div class="alert alert-error" role="alert"><c:out value="${error}" /></div>
         </c:if>
 
         <c:if test="${not empty cuentas}">

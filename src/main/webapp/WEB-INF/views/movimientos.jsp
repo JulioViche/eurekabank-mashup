@@ -13,10 +13,10 @@
     <%@ include file="/WEB-INF/views/fragments/nav.jspf" %>
 
     <c:if test="${param.resultado == 'exito'}">
-        <div class="alert alert-success">Movimiento bancario registrado correctamente.</div>
+        <div class="alert alert-success" role="status">Movimiento bancario registrado correctamente.</div>
     </c:if>
     <c:if test="${param.resultado == 'error'}">
-        <div class="alert alert-error">
+        <div class="alert alert-error" role="alert">
             <c:out value="${not empty param.mensaje ? param.mensaje : 'Error al procesar el movimiento'}" />
         </div>
     </c:if>
