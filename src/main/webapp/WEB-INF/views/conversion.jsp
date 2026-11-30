@@ -15,6 +15,7 @@
     <section class="card">
         <h2>Conversor monetario EurekaBank</h2>
         <p class="muted">Mashup integrado con el servicio REST externo Frankfurter API (conversión informativa; no modifica saldos).</p>
+        <p id="monedasAviso" class="muted" role="status"></p>
 
         <c:if test="${not empty error}">
             <div class="alert alert-error"><c:out value="${error}" /></div>
@@ -42,7 +43,7 @@
                 </div>
                 <div>
                     <label for="origen">Moneda de origen:</label>
-                    <select id="origen" name="origen">
+                    <select id="origen" name="origen" data-seleccion="<c:out value='${origen}' />">
                         <option value="USD" ${origen == 'USD' ? 'selected' : ''}>Dólar (USD)</option>
                         <option value="EUR" ${origen == 'EUR' ? 'selected' : ''}>Euro (EUR)</option>
                         <option value="GBP" ${origen == 'GBP' ? 'selected' : ''}>Libra (GBP)</option>
@@ -50,7 +51,7 @@
                 </div>
                 <div>
                     <label for="destino">Moneda de destino:</label>
-                    <select id="destino" name="destino">
+                    <select id="destino" name="destino" data-seleccion="<c:out value='${destino}' />">
                         <option value="EUR" ${empty destino || destino == 'EUR' ? 'selected' : ''}>Euro (EUR)</option>
                         <option value="USD" ${destino == 'USD' ? 'selected' : ''}>Dólar (USD)</option>
                         <option value="GBP" ${destino == 'GBP' ? 'selected' : ''}>Libra (GBP)</option>

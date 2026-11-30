@@ -67,6 +67,20 @@
         </section>
 
         <section class="card">
+            <h2>Transferir a otra cuenta</h2>
+            <form method="POST" action="${pageContext.request.contextPath}/movimientos">
+                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                <input type="hidden" name="idCuenta" value="${cuentaActual.idCuenta}">
+                <input type="hidden" name="tipo" value="TRANSFERENCIA">
+                <label for="cuentaDestino">Número de cuenta de destino:</label>
+                <input type="text" id="cuentaDestino" name="cuentaDestino" maxlength="30" required>
+                <label for="valorTransferencia">Importe (<c:out value="${cuentaActual.moneda}" />):</label>
+                <input type="number" id="valorTransferencia" name="valor" min="0.01" step="0.01" required>
+                <button type="submit">Transferir</button>
+            </form>
+        </section>
+
+        <section class="card">
             <h2>Historial de movimientos</h2>
             <table>
                 <thead>

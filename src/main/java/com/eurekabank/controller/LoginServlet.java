@@ -1,7 +1,7 @@
 package com.eurekabank.controller;
 
 import com.eurekabank.model.Usuario;
-import com.eurekabank.security.CsrfUtil;
+import com.eurekabank.security.SesionUsuario;
 import com.eurekabank.service.AuthService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -40,21 +40,7 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        HttpSession sesionPrevia = request.getSession(false);
-        if (sesionPrevia != null) {
-            sesionPrevia.invalidate();
-        }
-
-        Usuario usuario = autenticado.get();
-        HttpSession nuevaSesion = request.getSession(true);
-        nuevaSesion.setMaxInactiveInterval(30 * 60);
-        nuevaSesion.setAttribute("usuarioId", usuario.getIdUsuario());
-        nuevaSesion.setAttribute("clienteId", usuario.getCliente().getIdCliente());
-        nuevaSesion.setAttribute("clienteNombre", usuario.getCliente().getNombreCompleto());
-        nuevaSesion.setAttribute("username", usuario.getUsername());
-        nuevaSesion.setAttribute("rol", usuario.getRol());
-        CsrfUtil.obtenerOGenerarToken(nuevaSesion);
-
+        SesionUsuario.iniciar(request, autenticado.get());
         response.sendRedirect(request.getContextPath() + "/dashboard");
     }
 }

@@ -34,6 +34,17 @@ class CuentaServiceTest {
     }
 
     @Test
+    void transferenciaActualizaAmbasCuentasYRechazaSaldoInsuficiente() {
+        cuentaService.transferir(seed.idCuentaActiva(), seed.idCliente(), "99000012345", new BigDecimal("25.00"));
+        assertEquals(new BigDecimal("2475.00"), cuentaRepository.buscarPorId(seed.idCuentaActiva()).orElseThrow().getSaldo());
+        assertEquals(new BigDecimal("1025.00"), cuentaRepository.buscarPorId(seed.idCuentaComercio()).orElseThrow().getSaldo());
+        assertEquals("TRANSFERENCIA_SALIDA", movimientoRepository.listarPorCuenta(seed.idCuentaActiva()).get(0).getTipo());
+        assertEquals("TRANSFERENCIA_ENTRADA", movimientoRepository.listarPorCuenta(seed.idCuentaComercio()).get(0).getTipo());
+        assertThrows(IllegalArgumentException.class, () -> cuentaService.transferir(seed.idCuentaActiva(), seed.idCliente(), "99000012345", new BigDecimal("5000.00")));
+        assertEquals(new BigDecimal("1025.00"), cuentaRepository.buscarPorId(seed.idCuentaComercio()).orElseThrow().getSaldo());
+    }
+
+    @Test
     void depositarYRetirarActualizanSaldoYRegistranMovimientos() {
         cuentaService.depositar(seed.idCuentaActiva(), seed.idCliente(), new BigDecimal("500.00"), "Depósito prueba");
         cuentaService.retirar(seed.idCuentaActiva(), seed.idCliente(), new BigDecimal("300.00"), "Retiro prueba");

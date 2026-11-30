@@ -32,13 +32,15 @@ public final class CsrfUtil {
     }
 
     public static boolean esTokenValido(HttpServletRequest request) {
-        HttpSession session = request.getSession(false);
-        if (session == null) {
+        return esTokenValido(request.getSession(false), request.getParameter(CSRF_PARAM));
+    }
+
+    public static boolean esTokenValido(HttpSession session, String actual) {
+        if (session == null || actual == null) {
             return false;
         }
         Object expectedObj = session.getAttribute(CSRF_SESSION_ATTR);
-        String actual = request.getParameter(CSRF_PARAM);
-        if (!(expectedObj instanceof String expected) || actual == null) {
+        if (!(expectedObj instanceof String expected)) {
             return false;
         }
         return MessageDigest.isEqual(

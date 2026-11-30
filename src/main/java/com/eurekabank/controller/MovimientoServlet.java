@@ -78,6 +78,8 @@ public class MovimientoServlet extends HttpServlet {
                 cuentaService.depositar(idCuenta, clienteId, valor, descripcion);
             } else if ("RETIRO".equals(tipo)) {
                 cuentaService.retirar(idCuenta, clienteId, valor, descripcion);
+            } else if ("TRANSFERENCIA".equals(tipo)) {
+                cuentaService.transferir(idCuenta, clienteId, request.getParameter("cuentaDestino"), valor);
             } else {
                 throw new IllegalArgumentException("Tipo de movimiento inválido");
             }

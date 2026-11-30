@@ -48,6 +48,10 @@ public class ConversionServlet extends HttpServlet {
         String origen = request.getParameter("origen");
         String destino = request.getParameter("destino");
 
+        request.setAttribute("importe", importeRaw);
+        request.setAttribute("origen", origen);
+        request.setAttribute("destino", destino);
+
         try {
             BigDecimal importe = new BigDecimal(importeRaw);
             TasaCambioDTO conversion = conversionService.convertir(importe, origen, destino);

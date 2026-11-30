@@ -48,6 +48,53 @@ public class CuentaService {
         ejecutarOperacion(idCuenta, idCliente, valor, false, descripcion);
     }
 
+    public void transferir(Long idOrigen, Long idCliente, String numeroDestino, BigDecimal valor) {
+        validarValor(valor);
+        if (idOrigen == null || idCliente == null || numeroDestino == null || numeroDestino.isBlank()) {
+            throw new IllegalArgumentException("Datos de transferencia incompletos");
+        }
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            List<Long> ids = em.createQuery("SELECT c.idCuenta FROM Cuenta c WHERE c.numeroCuenta = :numero", Long.class)
+                .setParameter("numero", numeroDestino.trim()).getResultList();
+            if (ids.isEmpty()) throw new IllegalArgumentException("Cuenta de destino inexistente");
+            Long idDestino = ids.get(0);
+            if (idOrigen.equals(idDestino)) throw new IllegalArgumentException("Seleccione una cuenta de destino distinta");
+            Long primero = Math.min(idOrigen, idDestino);
+            Long segundo = Math.max(idOrigen, idDestino);
+            Cuenta cuentaPrimera = em.find(Cuenta.class, primero, LockModeType.PESSIMISTIC_WRITE);
+            Cuenta cuentaSegunda = em.find(Cuenta.class, segundo, LockModeType.PESSIMISTIC_WRITE);
+            Cuenta origen = idOrigen.equals(primero) ? cuentaPrimera : cuentaSegunda;
+            Cuenta destino = idDestino.equals(primero) ? cuentaPrimera : cuentaSegunda;
+            validarCuenta(origen);
+            validarCuenta(destino);
+            if (!origen.getCliente().getIdCliente().equals(idCliente)) throw new SecurityException("La cuenta no pertenece al cliente autenticado");
+            if (!origen.getMoneda().equals(destino.getMoneda())) throw new IllegalArgumentException("Las monedas de las cuentas no coinciden");
+            if (origen.getSaldo().compareTo(valor) < 0) throw new IllegalArgumentException("Saldo insuficiente");
+            origen.setSaldo(origen.getSaldo().subtract(valor));
+            destino.setSaldo(destino.getSaldo().add(valor));
+            registrarTransferencia(em, origen, "TRANSFERENCIA_SALIDA", valor, "Transferencia a " + destino.getNumeroCuenta());
+            registrarTransferencia(em, destino, "TRANSFERENCIA_ENTRADA", valor, "Transferencia de " + origen.getNumeroCuenta());
+            em.getTransaction().commit();
+        } catch (RuntimeException e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    private void registrarTransferencia(EntityManager em, Cuenta cuenta, String tipo, BigDecimal valor, String descripcion) {
+        Movimiento movimiento = new Movimiento();
+        movimiento.setCuenta(cuenta);
+        movimiento.setTipo(tipo);
+        movimiento.setValor(valor);
+        movimiento.setDescripcion(descripcion);
+        movimiento.setSaldoResultante(cuenta.getSaldo());
+        em.persist(movimiento);
+    }
+
     private void ejecutarOperacion(
         Long idCuenta,
         Long idCliente,

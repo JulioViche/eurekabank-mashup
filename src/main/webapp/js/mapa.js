@@ -3,6 +3,7 @@
 // ============================================================================
 
 const BASE_URL = window.EUREKA_BASE_URL || '';
+const SOAP_NS = 'urn:eurekabank:soap:v1';
 
 const mapa = L.map('map').setView([-0.180653, -78.467834], 12);
 
@@ -132,11 +133,26 @@ function aplicarCoordenadasManuales() {
 
 async function cargarAgencias() {
     try {
-        const respuesta = await fetch(`${BASE_URL}/api/agencias`);
+        const respuesta = await fetch(`${BASE_URL}/soap/eurekabank`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/xml; charset=UTF-8', SOAPAction: '""' },
+            body: `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:eb="${SOAP_NS}">
+                       <soap:Body><eb:listarAgencias/></soap:Body>
+                   </soap:Envelope>`
+        });
         if (!respuesta.ok) {
             throw new Error('Error al consultar agencias');
         }
-        agencias = await respuesta.json();
+        const xml = new DOMParser().parseFromString(await respuesta.text(), 'text/xml');
+        const resultado = xml.getElementsByTagNameNS(SOAP_NS, 'listarAgenciasResponse')[0];
+        if (!resultado) {
+            throw new Error('Respuesta SOAP inválida');
+        }
+        agencias = Array.from(resultado.children)
+            .filter((nodo) => nodo.localName === 'agencia')
+            .map((agencia) => Object.fromEntries(
+                Array.from(agencia.children, (campo) => [campo.localName, campo.textContent])
+            ));
 
         const combo = document.getElementById('agencia');
         agencias.forEach((a) => {
@@ -200,6 +216,10 @@ async function calcularRutas() {
         document.getElementById('btnUbicacion').focus();
         return;
     }
+    const selector = document.getElementById('agencia');
+    if (!selector.reportValidity()) return;
+    const agencia = agencias.find((a) => String(a.idAgencia) === selector.value);
+    if (!agencia) return;
 
     const origen = ubicacionCliente;
     const destino = [Number(agencia.latitud), Number(agencia.longitud)];
@@ -207,7 +227,7 @@ async function calcularRutas() {
     const url = `https://router.project-osrm.org/route/v1/driving/${coordenadas}`
         + `?alternatives=true&overview=full&geometries=geojson&steps=true`;
 
-    const contenedor = document.getElementById('resultadosRutas');
+    const estado = document.getElementById('estadoRutas');
     invalidarRutas();
     const consulta = consultaRutas;
     try {
@@ -232,7 +252,7 @@ function mostrarRutas(rutas) {
     limpiarRutas();
     rutasDisponibles = rutas;
 
-    const estado = document.getElementById('estadoRutas');
+    const contenedor = document.getElementById('resultadosRutas');
     contenedor.replaceChildren();
     rutaSeleccionada = null;
 
@@ -402,5 +422,5 @@ function invalidarRutas() {
     rutasDisponibles = [];
     rutaSeleccionada = null;
     document.getElementById('resultadosRutas').textContent = '';
-}
     document.getElementById('estadoRutas').textContent = 'Las rutas aparecerán aquí al calcular el recorrido.';
+}

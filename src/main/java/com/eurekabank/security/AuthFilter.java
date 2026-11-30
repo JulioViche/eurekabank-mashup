@@ -20,8 +20,7 @@ import java.io.IOException;
     "/pago/*",
     "/pagos/*",
     "/qr/*",
-    "/agencias",
-    "/api/*"
+    "/agencias"
 })
 public class AuthFilter implements Filter {
 
@@ -37,13 +36,6 @@ public class AuthFilter implements Filter {
 
         HttpSession session = request.getSession(false);
         if (session == null || session.getAttribute("clienteId") == null) {
-            String path = request.getServletPath();
-            if (path != null && path.startsWith("/api/")) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"error\":\"Sesión no autenticada\"}");
-                return;
-            }
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }

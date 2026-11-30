@@ -36,7 +36,7 @@ public final class JpaUtil {
     private static EntityManagerFactory crearFactory(Map<String, Object> propiedades) {
         // Payara no debe inicializar esta unidad antes de que JpaUtil cargue la conexión.
         return Bootstrap.getEntityManagerFactoryBuilder(
-            JpaUtil.class.getResource("/META-INF/eurekabank-persistence.xml"),
+            JpaUtil.class.getResource("/eurekabank/META-INF/persistence.xml"),
             PERSISTENCE_UNIT,
             propiedades
         ).build();

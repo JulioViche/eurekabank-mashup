@@ -4,7 +4,7 @@ import com.eurekabank.model.Agencia;
 import java.math.BigDecimal;
 
 /**
- * DTO para exponer informacion publica de agencias en /api/agencias sin serializar entidades JPA.
+ * Datos de una agencia disponible, sin dependencias de JPA en el contrato.
  */
 public record AgenciaDTO(
     Long idAgencia,
