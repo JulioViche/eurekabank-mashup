@@ -54,6 +54,8 @@ wsl docker compose --env-file docker/.env -f docker/docker-compose.yml up -d
 
 Docker ejecuta los scripts de `database/init/` solamente al inicializar un volumen nuevo; un volumen existente conserva sus datos y no vuelve a ejecutar los scripts.
 
+Los scripts inician con `SET NAMES utf8mb4;` y la URL JDBC declara `characterEncoding=UTF-8`, de modo que los acentos se guardan y se muestran correctamente. Si un volumen anterior conserva texto doblemente codificado (`DepÃ³sito`), recrea el volumen con `wsl docker compose --env-file docker/.env -f docker/docker-compose.yml down -v` y vuelve a levantarlo.
+
 ### Credenciales de prueba incluidas en `02_seed.sql`
 - **Cliente (`CLIENTE`)**: usuario `jperez` / contraseña `Eureka123!` (cuenta activa `22000012345`)
 - **Administrador (`ADMIN`)**: usuario `admin` / contraseña `Admin123!` (habilitado para `/qr/imagen?id=1`)

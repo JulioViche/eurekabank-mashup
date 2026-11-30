@@ -19,7 +19,7 @@
             <!-- JpaUtil aplica la configuracion externa DB_URL / DB_USER / DB_PASSWORD -->
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
             <property name="jakarta.persistence.jdbc.url"
-                      value="jdbc:mysql://localhost:3306/eurekabank_db?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC"/>
+                      value="jdbc:mysql://localhost:3306/eurekabank_db?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8&amp;connectionCollation=utf8mb4_unicode_ci"/>
             <property name="jakarta.persistence.jdbc.user" value="eureka_app"/>
             <property name="jakarta.persistence.jdbc.password" value="eureka_dev_pass"/>
 

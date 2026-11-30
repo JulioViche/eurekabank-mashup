@@ -3,6 +3,8 @@
 -- Compatible con MySQL 8.x (Docker local y Amazon RDS for MySQL)
 -- ============================================================================
 
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS eurekabank_db
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
